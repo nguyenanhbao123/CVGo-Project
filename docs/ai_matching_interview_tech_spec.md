@@ -43,7 +43,7 @@ Trong đó:
 
 ## 2. Quy Trình Phỏng Vấn AI (AI Interview)
 
-Hệ thống sử dụng **Google Gemini API** (Generative AI) để đóng vai nhà tuyển dụng ảo, phỏng vấn ứng viên theo ngữ cảnh cụ thể của công việc.
+Hệ thống sử dụng **Ilamma** (Generative AI) để đóng vai nhà tuyển dụng ảo, phỏng vấn ứng viên theo ngữ cảnh cụ thể của công việc.
 
 ### 2.1 Luồng xử lý (Workflow)
 1.  **Khởi tạo (Initialization):**
@@ -68,6 +68,6 @@ Hệ thống sử dụng **Google Gemini API** (Generative AI) để đóng vai 
     *   **Nhận xét chi tiết (Detailed Feedback):** Điểm mạnh, điểm yếu, lời khuyên cải thiện.
 
 ### 2.2 Công nghệ tích hợp
-*   **API:** Google Gemini Pro (`gemini-pro`).
+*   **Model** Ilamma 3.2:1B.
 *   **Backend:** Python Flask (`google-generativeai` library).
 *   **Frontend:** Giao diện Chat realtime (Angular + RxJS).
