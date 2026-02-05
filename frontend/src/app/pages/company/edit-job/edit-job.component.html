@@ -1,0 +1,257 @@
+<app-landing-header></app-landing-header>
+
+<div class="edit-job-page">
+    <div class="container custom-container" *ngIf="!isLoading">
+        <mat-card class="edit-job-card">
+            <div class="card-header">
+                <h2>Chỉnh Sửa Tin Tuyển Dụng</h2>
+                <p>Cập nhật thông tin chi tiết công việc</p>
+            </div>
+
+            <form [formGroup]="jobForm" (ngSubmit)="onSubmit()">
+                <!-- 1. Thông tin cơ bản -->
+                <div class="section-title">
+                    <mat-icon>info</mat-icon> Thông Tin Cơ Bản
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Tiêu đề công việc</mat-label>
+                            <input matInput formControlName="title" placeholder="VD: Nhân viên Kinh doanh...">
+                            <mat-error *ngIf="jobForm.get('title')?.invalid">{{getErrorMessage('title')}}</mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Hình thức làm việc</mat-label>
+                            <mat-select formControlName="job_type">
+                                <mat-option *ngFor="let type of jobTypes" [value]="type.value">
+                                    {{type.label}}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Số lượng tuyển</mat-label>
+                            <input matInput type="number" formControlName="number_of_positions" min="1">
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Kinh nghiệm yêu cầu</mat-label>
+                            <mat-select formControlName="experience_required">
+                                <mat-option *ngFor="let exp of experienceLevels" [value]="exp.value">
+                                    {{exp.label}}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Trình độ yêu cầu</mat-label>
+                            <mat-select formControlName="education_level">
+                                <mat-option *ngFor="let level of educationLevels" [value]="level.value">
+                                    {{level.label}}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Mức lương</mat-label>
+                            <mat-select formControlName="salary_range">
+                                <mat-option *ngFor="let range of salaryRanges" [value]="range">
+                                    {{range}}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Hạn nộp hồ sơ</mat-label>
+                            <input matInput [matDatepicker]="picker" formControlName="deadline"
+                                placeholder="DD/MM/YYYY">
+                            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                            <mat-datepicker #picker></mat-datepicker>
+                            <mat-error
+                                *ngIf="jobForm.get('deadline')?.invalid">{{getErrorMessage('deadline')}}</mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- 2. Địa điểm làm việc -->
+                <div class="section-title mt-4">
+                    <mat-icon>place</mat-icon> Địa Điểm Làm Việc
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Tỉnh/Thành phố</mat-label>
+                            <mat-select formControlName="province">
+                                <mat-option *ngFor="let prov of provinces" [value]="prov">
+                                    {{prov}}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Quận/Huyện (Không bắt buộc)</mat-label>
+                            <input matInput formControlName="district" placeholder="Nhập Quận/Huyện">
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Địa chỉ chi tiết</mat-label>
+                            <input matInput formControlName="work_address" placeholder="Chi tiết địa chỉ làm việc">
+                            <mat-error
+                                *ngIf="jobForm.get('work_address')?.invalid">{{getErrorMessage('work_address')}}</mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- 3. Chi Tiết Công Việc -->
+                <div class="section-title mt-4">
+                    <mat-icon>description</mat-icon> Chi Tiết Công Việc
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Mô tả công việc</mat-label>
+                            <textarea matInput formControlName="description" rows="6"></textarea>
+                            <mat-error
+                                *ngIf="jobForm.get('description')?.invalid">{{getErrorMessage('description')}}</mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Yêu cầu ứng viên</mat-label>
+                            <textarea matInput formControlName="requirements" rows="6"></textarea>
+                            <mat-error
+                                *ngIf="jobForm.get('requirements')?.invalid">{{getErrorMessage('requirements')}}</mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Quyền lợi được hưởng</mat-label>
+                            <textarea matInput formControlName="benefits" rows="6"></textarea>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- 4. Hình ảnh liên quan -->
+                <div class="section-title mt-4">
+                    <mat-icon>image</mat-icon> Hình Ảnh Liên Quan
+                </div>
+
+                <div class="file-upload-container">
+
+                    <!-- EXISTING IMAGES -->
+                    <div class="existing-images-section mb-4" *ngIf="existingImages.length > 0">
+                        <div class="preview-title text-left mb-2">
+                            <strong>Ảnh hiện tại</strong> <small class="text-muted">(Nhấn nút xóa để gỡ bỏ)</small>
+                        </div>
+                        <div class="image-grid">
+                            <div class="preview-item existing-item" *ngFor="let img of existingImages">
+                                <img [src]="getImageUrl(img.image_url)" alt="Existing Image" class="img-fit">
+                                <button mat-mini-fab color="warn" class="remove-btn" type="button"
+                                    (click)="removeExistingImage(img.image_id)" matTooltip="Xóa ảnh này">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="existingImages.length === 0" class="text-muted text-left mb-3">
+                        <small>Chưa có hình ảnh nào cho công việc này.</small>
+                    </div>
+
+                    <div class="upload-area">
+                        <div class="upload-btn-wrapper">
+                            <button mat-stroked-button type="button" (click)="fileInput.click()" color="primary"
+                                class="upload-btn">
+                                <mat-icon>cloud_upload</mat-icon> Tải thêm ảnh mới
+                            </button>
+                            <input #fileInput type="file" (change)="onFileSelected($event)" multiple accept="image/*"
+                                style="display: none;">
+                            <span class="file-info-text text-muted mt-2 d-block">Chấp nhận JPG, PNG (Max 2MB/ảnh). Tối
+                                đa 5 ảnh tổng cộng.</span>
+                        </div>
+
+                        <!-- NEW IMAGES PREVIEW -->
+                        <div class="image-grid mt-3" *ngIf="newImagePreviews.length > 0">
+                            <div class="w-100 mb-2 text-left text-success font-weight-bold">Ảnh mới chọn:</div>
+                            <div class="preview-item new-item" *ngFor="let img of newImagePreviews; let i = index">
+                                <img [src]="img" alt="New Preview" class="img-fit">
+                                <button mat-mini-fab color="warn" class="remove-btn" type="button"
+                                    (click)="removeNewImage(i)">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 5. Thông tin liên hệ -->
+                <div class="section-title mt-4">
+                    <mat-icon>contact_mail</mat-icon> Thông Tin Liên Hệ
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Email nhận CV</mat-label>
+                            <input matInput formControlName="contact_email">
+                            <mat-error
+                                *ngIf="jobForm.get('contact_email')?.invalid">{{getErrorMessage('contact_email')}}</mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Số điện thoại liên hệ</mat-label>
+                            <input matInput formControlName="contact_phone">
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button mat-stroked-button type="button" (click)="onCancel()">Hủy bỏ</button>
+                    <button mat-raised-button color="primary" type="submit"
+                        [disabled]="jobForm.invalid || isSubmitting">
+                        <mat-icon>save</mat-icon>
+                        {{ isSubmitting ? 'Đang lưu...' : 'Lưu Thay Đổi' }}
+                    </button>
+                </div>
+
+            </form>
+        </mat-card>
+    </div>
+
+    <div class="loading-container" *ngIf="isLoading">
+        <mat-spinner diameter="50"></mat-spinner>
+    </div>
+</div>
+
+<app-landing-footer></app-landing-footer>

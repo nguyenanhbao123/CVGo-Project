@@ -1,0 +1,83 @@
+<div class="job-container">
+
+  <div style="margin-bottom: 20px;">
+    <h2>Việc làm gợi ý cho bạn 🎯</h2>
+    <p>AI đã phân tích hồ sơ và tìm thấy {{ jobs.length }} công việc phù hợp nhất.</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-box">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Đang phân tích độ phù hợp...</p>
+  </div>
+
+  <div *ngIf="!isLoading && jobs.length === 0" style="text-align: center; padding: 50px;">
+    <mat-icon style="font-size: 60px; height: 60px; width: 60px; color: #ccc;">search_off</mat-icon>
+    <h3>Chưa tìm thấy công việc phù hợp</h3>
+    <p>Hãy thử cập nhật thêm kỹ năng hoặc kinh nghiệm trong CV nhé!</p>
+    <button mat-raised-button color="primary" routerLink="/student/cv-builder">Cập nhật CV</button>
+  </div>
+
+  <div *ngFor="let item of jobs">
+    <mat-card class="job-card" [ngClass]="getMatchClass(item.matching_score)">
+      <mat-card-content>
+        <div class="card-header-content">
+          <div>
+            <div class="company-name">{{ item.job.company_name || 'Công ty ẩn danh' }}</div>
+            <h3 style="margin: 0; font-size: 1.2rem;">{{ item.job.title }}</h3>
+          </div>
+
+          <div class="match-badge" [ngClass]="getBadgeColor(item.matching_score)">
+            <mat-icon>auto_awesome</mat-icon>
+            {{ item.matching_score | number:'1.0-0' }}% Phù hợp
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-item">
+            <mat-icon>paid</mat-icon>
+            <span class="salary">{{ formatSalary(item.job.salary_min, item.job.salary_max) }}</span>
+          </div>
+          <div class="meta-item">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ item.job.province }}</span>
+          </div>
+          <div class="meta-item">
+            <mat-icon>work</mat-icon>
+            <span>{{ item.job.job_type || 'Full-time' }}</span>
+          </div>
+        </div>
+
+        <div class="skills-row" *ngIf="item.job.required_skills?.length > 0">
+          <mat-chip-set>
+            <mat-chip *ngFor="let skill of item.job.required_skills" class="skill-tag">
+              {{ skill.skill_name }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+
+        <div style="margin-top: 15px;">
+          <div
+            style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #666; margin-bottom: 5px;">
+            <span>Độ trùng khớp kỹ năng</span>
+            <span>{{ item.skill_match_score | number:'1.0-0' }}%</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="item.skill_match_score"></mat-progress-bar>
+        </div>
+
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-button color="primary" [routerLink]="['/student/jobs', item.job.job_id]">Xem chi tiết</button>
+        <button mat-raised-button color="primary" [routerLink]="['/student/jobs', item.job.job_id]">Ứng tuyển
+          ngay</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <div *ngIf="totalJobs > 0" style="margin-top: 20px;">
+    <mat-paginator [length]="totalJobs" [pageSize]="pageSize" [pageSizeOptions]="[5, 10, 25, 50]"
+      (page)="onPageChange($event)" showFirstLastButtons="true" aria-label="Select page of jobs">
+    </mat-paginator>
+  </div>
+
+</div>

@@ -43,6 +43,7 @@ def recommend_jobs():
     try:
         user_id = get_jwt_identity()
         limit = min(request.args.get('limit', 10, type=int), 50)
+        offset = request.args.get('offset', 0, type=int)
         min_score = request.args.get('min_score', 60.0, type=float)
         
         student = Student.query.filter_by(user_id=user_id).first()
@@ -52,11 +53,17 @@ def recommend_jobs():
                 'message': 'Không tìm thấy thông tin sinh viên'
             }), 404
         
-        # Get matching scores [cite: 350]
-        matches = MatchingScore.query\
+        # Base query
+        query = MatchingScore.query\
             .filter_by(student_id=student.student_id)\
-            .filter(MatchingScore.overall_score >= min_score)\
+            .filter(MatchingScore.overall_score >= min_score)
+            
+        total_matches = query.count()
+        
+        # Get matching scores [cite: 350]
+        matches = query\
             .order_by(MatchingScore.overall_score.desc())\
+            .offset(offset)\
             .limit(limit)\
             .all()
         
@@ -65,8 +72,24 @@ def recommend_jobs():
             job = Job.query.get(match.job_id)
             # Chỉ lấy job còn đang tuyển (active)
             if job and job.is_active:
+                job_dict = job.to_dict()
+                
+                # Manual Company Population
+                if job.company:
+                    job_dict['company_name'] = job.company.company_name
+                    job_dict['company_logo'] = job.company.logo_url
+                    job_dict['is_verified'] = job.company.is_verified
+                else:
+                    # Fallback query if needed
+                    from app.models.company import Company
+                    company = Company.query.get(job.company_id)
+                    if company:
+                        job_dict['company_name'] = company.company_name
+                        job_dict['company_logo'] = company.logo_url
+                        job_dict['is_verified'] = company.is_verified
+                
                 recommendations.append({
-                    'job': job.to_dict(),
+                    'job': job_dict,
                     'matching_score': float(match.overall_score),
                     'skill_match_score': float(match.skill_match_score),
                     'education_score': float(match.education_score)
@@ -76,7 +99,7 @@ def recommend_jobs():
             'success': True,
             'data': {
                 'recommendations': recommendations,
-                'total_recommendations': len(recommendations)
+                'total_recommendations': total_matches
             }
         }), 200
         

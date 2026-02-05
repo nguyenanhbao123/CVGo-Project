@@ -1,0 +1,80 @@
+<div class="verification-container">
+    <mat-card class="verification-card">
+        <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+        <div class="card-header-custom">
+            <div class="header-icon-wrapper">
+                <mat-icon class="header-icon">verified_user</mat-icon>
+            </div>
+            <div class="header-text">
+                <h2>Xác minh doanh nghiệp</h2>
+                <p>Nâng cao uy tín và thu hút ứng viên tiềm năng</p>
+            </div>
+        </div>
+
+        <mat-card-content>
+            <div class="info-box">
+                <mat-icon class="info-icon">lightbulb</mat-icon>
+                <div>
+                    Doanh nghiệp được xác minh sẽ có dấu
+                    <span class="verified-badge"><mat-icon inline="true">verified</mat-icon> tick xanh</span>
+                    uy tín bên cạnh tên công ty trên mọi tin tuyển dụng.
+                </div>
+            </div>
+
+            <form class="verification-form">
+
+                <!-- Tax Code -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Mã số thuế doanh nghiệp</mat-label>
+                    <input matInput [(ngModel)]="taxCode" name="taxCode" placeholder="Nhập mã số thuế..." required>
+                    <mat-icon matSuffix>badge</mat-icon>
+                    <mat-hint>Nhập chính xác mã số thuế trên giấy phép kinh doanh</mat-hint>
+                </mat-form-field>
+
+                <div class="upload-row">
+                    <!-- Upload 1 -->
+                    <div class="upload-item">
+                        <span class="upload-label">1. Ảnh Giấy phép ĐKKD / MST *</span>
+                        <div class="file-upload-wrapper" [class.has-file]="!!taxImage">
+                            <input type="file" (change)="onFileSelected($event, 'tax')" accept="image/*" id="file-tax"
+                                class="file-input">
+                            <label for="file-tax" class="file-label" mat-ripple>
+                                <mat-icon class="upload-icon">{{ taxImage ? 'check_circle' : 'cloud_upload'
+                                    }}</mat-icon>
+                                <span class="file-name">{{ taxImage ? taxImage.name : 'Chọn file ảnh...' }}</span>
+                            </label>
+                        </div>
+                        <div class="file-format-hint">JPG, PNG, PDF (Max 5MB)</div>
+                    </div>
+
+                    <!-- Upload 2 -->
+                    <div class="upload-item">
+                        <span class="upload-label">2. Hợp đồng mẫu / GP Hoạt động *</span>
+                        <div class="file-upload-wrapper" [class.has-file]="!!contractImage">
+                            <input type="file" (change)="onFileSelected($event, 'contract')" accept="image/*"
+                                id="file-contract" class="file-input">
+                            <label for="file-contract" class="file-label" mat-ripple>
+                                <mat-icon class="upload-icon">{{ contractImage ? 'check_circle' : 'cloud_upload'
+                                    }}</mat-icon>
+                                <span class="file-name">{{ contractImage ? contractImage.name : 'Chọn file ảnh...'
+                                    }}</span>
+                            </label>
+                        </div>
+                        <div class="file-format-hint">Trang đầu hợp đồng hoặc bằng chứng hoạt động</div>
+                    </div>
+                </div>
+
+            </form>
+        </mat-card-content>
+
+        <div class="actions-footer">
+            <button mat-raised-button color="primary" class="btn-large" (click)="submitVerification()"
+                [disabled]="loading">
+                <mat-icon>send</mat-icon>
+                Gửi yêu cầu xác minh
+            </button>
+        </div>
+
+    </mat-card>
+</div>

@@ -12,6 +12,9 @@ class StudentSkill(db.Model):
     __table_args__ = (
         db.UniqueConstraint('student_id', 'skill_id', name='unique_student_skill'),
     )
+
+    # Relationship để lấy tên kỹ năng
+    skill = db.relationship('Skill', backref='student_links', lazy=True)
     
     def to_dict(self):
         return {

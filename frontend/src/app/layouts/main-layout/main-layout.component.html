@@ -1,0 +1,124 @@
+<!-- Main Layout with Sidebar -->
+<div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" [class.collapsed]="sidebarCollapsed">
+        <!-- Logo -->
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fa fa-briefcase"></i>
+                <span *ngIf="!sidebarCollapsed">CVGo</span>
+            </div>
+            <button class="toggle-btn" (click)="toggleSidebar()">
+                <i class="fa" [class.fa-bars]="sidebarCollapsed" [class.fa-times]="!sidebarCollapsed"></i>
+            </button>
+        </div>
+
+        <!-- User Info -->
+        <div class="user-info" *ngIf="!sidebarCollapsed">
+            <div class="avatar">
+                <i class="fa fa-user-circle"></i>
+            </div>
+            <div class="user-details">
+                <h4>{{ userName }}</h4>
+                <p>{{ userRole === 'student' ? 'Ứng viên' : userRole === 'company' ? 'Nhà tuyển dụng' : 'Admin' }}</p>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="sidebar-nav">
+            <!-- Student Menu -->
+            <ng-container *ngIf="userRole === 'student'">
+                <a routerLink="/student/my-applications" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-file-text"></i>
+                    <span *ngIf="!sidebarCollapsed">Đơn ứng tuyển</span>
+                </a>
+                <a routerLink="/student/my-interviews" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-microphone"></i>
+                    <span *ngIf="!sidebarCollapsed">Lịch sử Phỏng vấn</span>
+                </a>
+            </ng-container>
+
+            <!-- Company Menu -->
+            <ng-container *ngIf="userRole === 'company'">
+                <a routerLink="/company/dashboard" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-dashboard"></i>
+                    <span *ngIf="!sidebarCollapsed">Dashboard</span>
+                </a>
+                <a routerLink="/company/post-job" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-plus-circle"></i>
+                    <span *ngIf="!sidebarCollapsed">Đăng tin</span>
+                </a>
+                <a routerLink="/company/company-jobs" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-list"></i>
+                    <span *ngIf="!sidebarCollapsed">Tin tuyển dụng</span>
+                </a>
+
+                <a routerLink="/company/verification" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-check-circle"></i>
+                    <span *ngIf="!sidebarCollapsed">Xác minh</span>
+                </a>
+                <a routerLink="/company/profile" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-building"></i>
+                    <span *ngIf="!sidebarCollapsed">Thông tin công ty</span>
+                </a>
+            </ng-container>
+
+            <!-- Admin Menu -->
+            <ng-container *ngIf="userRole === 'admin'">
+                <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-dashboard"></i>
+                    <span *ngIf="!sidebarCollapsed">Tổng quan</span>
+                </a>
+                <a routerLink="/admin/users" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-users"></i>
+                    <span *ngIf="!sidebarCollapsed">Quản lý người dùng</span>
+                </a>
+                <a routerLink="/admin/verification" routerLinkActive="active" class="nav-item">
+                    <i class="fa fa-check-circle"></i>
+                    <span *ngIf="!sidebarCollapsed">Phê duyệt doanh nghiệp</span>
+                </a>
+            </ng-container>
+
+            <!-- Common Actions -->
+            <div class="nav-divider"></div>
+
+            <a routerLink="/" class="nav-item">
+                <i class="fa fa-home"></i>
+                <span *ngIf="!sidebarCollapsed">Trang chủ</span>
+            </a>
+
+            <a href="javascript:void(0)" (click)="logout()" class="nav-item logout">
+                <i class="fa fa-sign-out"></i>
+                <span *ngIf="!sidebarCollapsed">Đăng xuất</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-toggle" (click)="toggleSidebar()">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <h1 class="page-title">{{ pageTitle }}</h1>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class="fa fa-bell"></i>
+                    <span class="badge" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
+                </button>
+                <div class="user-menu">
+                    <span>{{ userName }}</span>
+                    <i class="fa fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="page-content">
+            <router-outlet></router-outlet>
+        </main>
+    </div>
+</div>

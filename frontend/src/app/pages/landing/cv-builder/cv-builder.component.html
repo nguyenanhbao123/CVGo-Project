@@ -1,0 +1,155 @@
+<app-landing-header class="no-print"></app-landing-header>
+
+<div class="page-heading no-print text-center" style="padding: 80px 0; position: relative;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="top-text header-text" style="margin-bottom: 40px;">
+                    <h6 class="text-uppercase" style="letter-spacing: 2px; color: rgba(255,255,255,0.8);">Trình Tạo CV
+                    </h6>
+                    <h2 style="font-size: 3rem; font-weight: 800; color: white; margin-top: 10px;">Tạo mẫu CV chuyên
+                        nghiệp của riêng bạn</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cv-builder-wrapper">
+    <!-- CV Header -->
+    <div class="cv-header">
+        <div class="profile-photo-container">
+            <img [src]="cvData.photo" class="profile-photo" (click)="fileInput.click()">
+            <input #fileInput type="file" (change)="onPhotoSelected($event)" style="display:none" accept="image/*">
+            <label class="upload-btn no-print" (click)="fileInput.click()">📁 Thay ảnh</label>
+        </div>
+
+        <h1><input [(ngModel)]="cvData.name" placeholder="HỌ VÀ TÊN"></h1>
+        <input [(ngModel)]="cvData.position" class="position-input" placeholder="VỊ TRÍ ỨNG TUYỂN">
+
+        <div class="contact-info">
+            <input [(ngModel)]="cvData.phone" placeholder="📞 Số điện thoại">
+            <input [(ngModel)]="cvData.email" placeholder="✉️ Email">
+            <input [(ngModel)]="cvData.address" placeholder="📍 Địa chỉ">
+            <input [(ngModel)]="cvData.social" placeholder="🔗 Mạng xã hội">
+        </div>
+    </div>
+
+    <!-- CV Content -->
+    <div class="cv-content">
+        <!-- Mục Tiêu - Full Width -->
+        <div class="section">
+            <h2 class="section-title">Mục Tiêu Nghề Nghiệp</h2>
+            <textarea [(ngModel)]="cvData.objective" rows="3"
+                placeholder="Nhập mục tiêu nghề nghiệp của bạn tại đây..."></textarea>
+        </div>
+
+        <!-- Thông Tin Cá Nhân Details -->
+        <div class="section">
+            <h2 class="section-title">Thông Tin Cá Nhân</h2>
+            <div class="info-row">
+                <span class="info-label">Ngày sinh:</span>
+                <input type="date" [(ngModel)]="cvData.birthDate">
+            </div>
+            <div class="info-row">
+                <span class="info-label">Giới tính:</span>
+                <select [(ngModel)]="cvData.gender">
+                    <option value="male">Nam</option>
+                    <option value="female">Nữ</option>
+                    <option value="other">Khác</option>
+                </select>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Tình trạng:</span>
+                <select [(ngModel)]="cvData.maritalStatus">
+                    <option value="single">Độc thân</option>
+                    <option value="married">Đã kết hôn</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Kinh Nghiệm -->
+        <div class="section">
+            <h2 class="section-title">Kinh Nghiệm Làm Việc</h2>
+            <div *ngFor="let exp of cvData.experiences; let i=index" class="experience-item">
+                <button class="btn-delete" (click)="removeExperience(i)">✕</button>
+                <input [(ngModel)]="exp.position" class="item-position" placeholder="Vị trí công việc">
+                <input [(ngModel)]="exp.company" class="item-company" placeholder="Tên công ty">
+                <div class="item-date">
+                    <input type="date" [(ngModel)]="exp.startDate">
+                    <span> - </span>
+                    <input type="date" [(ngModel)]="exp.endDate">
+                </div>
+                <textarea [(ngModel)]="exp.description" rows="3"
+                    placeholder="Mô tả công việc và thành tích đạt được..."></textarea>
+            </div>
+            <div class="text-center no-print">
+                <button class="btn-add" (click)="addExperience()">➕ Thêm Kinh Nghiệm</button>
+            </div>
+        </div>
+
+        <!-- Học Vấn -->
+        <div class="section">
+            <h2 class="section-title">Học Vấn</h2>
+            <div *ngFor="let edu of cvData.education; let i=index" class="education-item">
+                <button class="btn-delete" (click)="removeEducation(i)">✕</button>
+                <input [(ngModel)]="edu.degree" class="item-position" placeholder="Bằng cấp / GPA">
+                <input [(ngModel)]="edu.school" class="item-company" placeholder="Tên trường">
+                <select [(ngModel)]="edu.major" (change)="loadSkillsByMajor(edu.major)"
+                    class="w-100 border-0 bg-transparent fst-italic mb-1" style="color: inherit;">
+                    <option value="" disabled>-- Chọn chuyên ngành --</option>
+                    <option *ngFor="let m of majorList" [value]="m">{{m}}</option>
+                    <option [value]="edu.major" *ngIf="edu.major && !majorList.includes(edu.major)" selected>
+                        {{edu.major}}</option>
+                </select>
+                <input [(ngModel)]="edu.duration" class="item-date" placeholder="Niên khóa"
+                    style="width:100%; border:none; background: transparent;">
+            </div>
+            <div class="text-center no-print">
+                <button class="btn-add" (click)="addEducation()">➕ Thêm Học Vấn</button>
+            </div>
+        </div>
+
+        <!-- Kỹ Năng -->
+        <div class="section">
+            <h2 class="section-title">Kỹ Năng</h2>
+            <textarea [(ngModel)]="cvData.skills" rows="4"
+                placeholder="Liệt kê kỹ năng chuyên môn, kỹ năng mềm..."></textarea>
+            <!-- Suggestion -->
+            <div class="skill-suggestions no-print mt-2" *ngIf="filteredSkills.length > 0">
+                <small class="text-muted d-block mb-1">Gợi ý kỹ năng phù hợp chuyên ngành:</small>
+                <div class="d-flex flex-wrap gap-1">
+                    <span *ngFor="let s of filteredSkills" (click)="addSkillToInput(s.skill_name)"
+                        class="badge bg-light text-dark border cursor-pointer hover-bg-gray">
+                        {{s.skill_name}} +
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chứng Chỉ -->
+        <div class="section">
+            <h2 class="section-title">Chứng Chỉ</h2>
+            <textarea [(ngModel)]="cvData.certifications" rows="3"
+                placeholder="Liệt kê chứng chỉ, giải thưởng..."></textarea>
+        </div>
+
+        <!-- Sở Thích -->
+        <div class="section">
+            <h2 class="section-title">Sở Thích</h2>
+            <textarea [(ngModel)]="cvData.hobbies" rows="2" placeholder="Sở thích cá nhân..."></textarea>
+        </div>
+    </div>
+</div>
+
+<!-- Buttons Bottom -->
+<div class="action-buttons-container no-print">
+    <button class="btn-save" (click)="saveCV()">
+        <i class="fa fa-save"></i> LƯU CV
+    </button>
+    <button class="btn-pdf" (click)="downloadPDF()">
+        <i class="fa fa-download"></i> Tải PDF / In
+    </button>
+</div>
+
+<app-landing-footer class="no-print"></app-landing-footer>

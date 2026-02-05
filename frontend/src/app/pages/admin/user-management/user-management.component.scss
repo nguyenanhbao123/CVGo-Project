@@ -1,0 +1,110 @@
+.user-management-container {
+    padding: 20px;
+
+    .page-header {
+        margin-bottom: 24px;
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            margin: 0;
+        }
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+
+            th {
+                background: #f8f9fa;
+                padding: 16px;
+                text-align: left;
+                font-weight: 600;
+                color: #495057;
+                font-size: 14px;
+                border-bottom: 2px solid #dee2e6;
+            }
+
+            td {
+                padding: 16px;
+                border-bottom: 1px solid #dee2e6;
+                color: #212529;
+                font-size: 14px;
+                vertical-align: middle;
+            }
+
+            .user-name {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 500;
+
+                .avatar {
+                    width: 32px;
+                    height: 32px;
+                    background: #e9ecef;
+                    border-radius: 50%;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    color: #495057;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    font-size: 14px;
+                }
+            }
+
+            .role-badge {
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 600;
+
+                &.badge-student {
+                    background-color: #e3f2fd;
+                    color: #0d47a1;
+                }
+
+                &.badge-company {
+                    background-color: #fff3e0;
+                    color: #e65100;
+                }
+
+                &.badge-admin {
+                    background-color: #fce4ec;
+                    color: #880e4f;
+                }
+            }
+
+            tr:hover {
+                background-color: #f8f9fa;
+            }
+        }
+
+        .loading-spinner {
+            padding: 40px;
+            text-align: center;
+            color: #6c757d;
+        }
+    }
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}

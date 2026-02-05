@@ -1,0 +1,160 @@
+<div class="x-interview-page">
+
+    <!-- LOBBY OVERLAY -->
+    <div class="lobby-layer" *ngIf="!isJoined && status !== 'completed'">
+        <div class="tech-card">
+            <div class="scanner-line"></div>
+            <div class="avatar-box">
+                <img src="/assets/landing/images/ai-avatar.png">
+            </div>
+            <h2>AI INTERVIEWER</h2>
+            <p>Hệ thống phỏng vấn tự động</p>
+
+            <div class="check-list">
+                <div class="check-item"><mat-icon>videocam</mat-icon> Camera: {{ isCameraOn ? 'Ready' : 'Off' }}</div>
+                <div class="check-item action" (click)="testAudio()" title="Nghe thử giọng AI">
+                    <mat-icon>volume_up</mat-icon> Test Loa 🔊
+                </div>
+            </div>
+
+            <button class="btn-start" (click)="joinInterview()">
+                <mat-icon>power_settings_new</mat-icon> BẮT ĐẦU PHỎNG VẤN
+            </button>
+
+            <video #videoElement class="cam-preview" autoplay playsinline muted></video>
+        </div>
+    </div>
+
+
+    <!-- MAIN INTERVIEW HUD -->
+    <div class="hud-container" *ngIf="isJoined && status !== 'completed'">
+
+        <!-- 1. SIMULATED SCREEN CONTEXT (Background) -->
+        <div class="screen-context">
+            <div class="mock-browser">
+                <div class="browser-header">
+                    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                    <div class="url-bar">cvgo.vn/jobs/application/{{ applicationId }}/interview</div>
+                </div>
+
+                <!-- Hiển thị Job Info thật -->
+                <div class="job-context-content" *ngIf="jobInfo; else skeletonLoad">
+                    <h1>{{ jobInfo.title }}</h1>
+                    <div class="jd-scroll">
+                        <section>
+                            <h3><mat-icon>description</mat-icon> Mô tả công việc</h3>
+                            <p [innerHTML]="jobInfo.description"></p>
+                        </section>
+                        <section>
+                            <h3><mat-icon>assignment_turned_in</mat-icon> Yêu cầu</h3>
+                            <p [innerHTML]="jobInfo.requirements"></p>
+                        </section>
+                    </div>
+                </div>
+
+                <ng-template #skeletonLoad>
+                    <div class="job-context-content">
+                        <h1>Đang tải dữ liệu công việc...</h1>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text short"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                </ng-template>
+
+                <!-- Real Webcam Background Effect (Mờ) -->
+                <video #videoElement class="bg-video" autoplay playsinline muted></video>
+            </div>
+        </div>
+
+        <!-- 2. AI FLOATING WIDGET -->
+        <div class="ai-widget">
+            <div class="ai-orb-container" [class.speaking]="aiSpeaking">
+                <div class="orb-ring"></div>
+                <div class="orb-core">
+                    <img src="/assets/landing/images/ai-avatar.png">
+                </div>
+                <div class="sound-wave" *ngIf="aiSpeaking">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+            <!-- ... rest of file unchanged ... -->
+
+            <div class="widget-status">
+                <span *ngIf="aiSpeaking" class="text-green">Talking...</span>
+                <span *ngIf="isRecording" class="text-red">Listening...</span>
+                <span *ngIf="status === 'processing'" class="text-yellow">Thinking...</span>
+                <span *ngIf="!aiSpeaking && !isRecording && status === 'ongoing'">...</span>
+            </div>
+
+            <div class="widget-controls">
+                <!-- Start Answer Button (shown when NOT recording) -->
+                <button *ngIf="!isRecording && status === 'ongoing'" (click)="startAnswer()" class="btn-start-answer"
+                    matTooltip="Bắt đầu trả lời">
+                    <mat-icon>mic</mat-icon>
+                    <span>Bắt đầu trả lời</span>
+                </button>
+
+                <!-- Stop Answer Button (shown when recording) -->
+                <button *ngIf="isRecording" (click)="stopAnswer()" class="btn-stop-answer pulse"
+                    matTooltip="Kết thúc trả lời">
+                    <mat-icon>stop</mat-icon>
+                    <span>Kết thúc trả lời</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. LIVE CAPTIONS / EDITABLE INPUT -->
+        <div class="live-subtitle" *ngIf="currentCaption || isConfirming">
+
+            <!-- VIEW MODE: AI Speaking or Recording -->
+            <div class="subtitle-box" *ngIf="!isConfirming" [innerHTML]="formatCaption(currentCaption)"></div>
+
+            <!-- EDIT MODE: User checking input -->
+            <div class="subtitle-edit-box" *ngIf="isConfirming">
+                <textarea [(ngModel)]="userInput" (focus)="cancelAutoSend()" placeholder="Nhập câu trả lời của bạn..."
+                    rows="2"></textarea>
+                <div class="action-buttons">
+                    <button class="btn-cancel" (click)="userInput = ''; isConfirming = false; cancelAutoSend()">
+                        <mat-icon>delete</mat-icon> Xóa
+                    </button>
+                    <button class="btn-send" (click)="confirmManualSend()">
+                        <mat-icon>send</mat-icon> Gửi ngay
+                    </button>
+                </div>
+                <div class="timer-hint" *ngIf="sendTimer">
+                    (Tự động gửi sau vài giây...)
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="result-container" *ngIf="status === 'completed' && evaluationResult">
+        <div class="result-card">
+            <h2>Kết quả Phỏng vấn</h2>
+            <div class="score-big" [style.color]="getScoreColor(evaluationResult.match_score)">
+                {{ evaluationResult.match_score }}
+            </div>
+            <p class="summary">{{ evaluationResult.overall_comment }}</p>
+
+            <div class="details-grid">
+                <div class="col">
+                    <h4>Điểm mạnh</h4>
+                    <ul>
+                        <li *ngFor="let s of evaluationResult.strengths">{{s}}</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h4>Cần cải thiện</h4>
+                    <ul>
+                        <li *ngFor="let w of evaluationResult.weaknesses">{{w}}</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="btn-exit" routerLink="/student/my-applications">Hoàn tất</button>
+        </div>
+    </div>
+
+</div>

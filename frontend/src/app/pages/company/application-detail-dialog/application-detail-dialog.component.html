@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>
+  <mat-icon>person</mat-icon> Chi tiết hồ sơ ứng tuyển: {{data.student_name}}
+</h2>
+
+<mat-dialog-content>
+  <div class="info-group">
+    <p><strong>Vị trí ứng tuyển:</strong> {{data.job_title}}</p>
+    <p><strong>Email:</strong> {{data.student_email}}</p>
+    <p><strong>Ngày nộp đơn:</strong> {{data.applied_at | date:'dd/MM/yyyy HH:mm'}}</p>
+    <p>
+      <strong>Trạng thái hiện tại:</strong> 
+      <mat-chip [color]="statusColor" selected>{{ data.status | titlecase }}</mat-chip>
+    </p>
+  </div>
+
+  <div class="letter-box">
+    <h4>Thư giới thiệu / Cover Letter</h4>
+    <p class="pre-wrap">{{data.cover_letter || 'Ứng viên không đính kèm thư giới thiệu.'}}</p>
+  </div>
+
+  <!-- Nếu sau này có link CV -->
+  <!-- <div *ngIf="data.cv_url" class="cv-section">
+    <h4>Hồ sơ đính kèm</h4>
+    <a [href]="data.cv_url" target="_blank" mat-raised-button color="primary">
+      <mat-icon>picture_as_pdf</mat-icon> Xem CV
+    </a>
+  </div> -->
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Ghi chú / Phản hồi từ nhà tuyển dụng</mat-label>
+    <textarea matInput [(ngModel)]="notes" rows="4" 
+              placeholder="Ví dụ: Mời phỏng vấn ngày 20/01/2026 lúc 9:00 sáng..." 
+              [disabled]="isFinalStatus"></textarea>
+    <mat-hint *ngIf="isFinalStatus">Đơn đã ở trạng thái cuối, không thể chỉnh sửa ghi chú.</mat-hint>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Đóng</button>
+
+  <ng-container *ngIf="!isFinalStatus">
+    <button mat-stroked-button color="warn" (click)="updateStatus('rejected')">
+      <mat-icon>close</mat-icon> Từ chối
+    </button>
+
+    <button mat-stroked-button color="accent" (click)="updateStatus('interview')">
+      <mat-icon>event</mat-icon> Mời phỏng vấn
+    </button>
+
+    <button mat-raised-button color="primary" (click)="updateStatus('accepted')">
+      <mat-icon>check_circle</mat-icon> Chấp nhận
+    </button>
+  </ng-container>
+</mat-dialog-actions>

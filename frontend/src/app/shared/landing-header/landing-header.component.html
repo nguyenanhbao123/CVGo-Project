@@ -1,0 +1,41 @@
+<header class="header-area header-sticky wow slideInDown" data-wow-duration="0.75s" data-wow-delay="0s">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <nav class="main-nav">
+                    <!-- Logo -->
+                    <a routerLink="/" class="logo">
+                        <img src="assets/landing/images/new-logo-removebg-preview.png" alt="CVGo Logo">
+                    </a>
+
+                    <!-- Menu -->
+                    <ul class="nav">
+                        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Trang
+                                chủ</a></li>
+                        <li><a routerLink="/jobs" routerLinkActive="active">Danh sách việc làm</a></li>
+                        <li *ngIf="!isCompany()"><a routerLink="/cv-builder" routerLinkActive="active">Tạo CV</a></li>
+                        <li><a routerLink="/contact" routerLinkActive="active">Liên hệ</a></li>
+
+                        <ng-container *ngIf="!isLoggedIn(); else loggedInMenu">
+                            <li><a href="javascript:void(0)" class="nav-btn" (click)="openLogin()">Đăng nhập</a></li>
+                            <li><a href="javascript:void(0)" class="nav-btn" (click)="openRegister()">Đăng ký</a></li>
+                        </ng-container>
+
+                        <ng-template #loggedInMenu>
+                            <li><a [routerLink]="dashboardLink()" class="nav-btn">
+                                    <i class="fa fa-dashboard"></i> Dashboard
+                                </a></li>
+                            <li><a href="javascript:void(0)" class="nav-btn" (click)="logout()">
+                                    <i class="fa fa-sign-out"></i> Đăng xuất
+                                </a></li>
+                        </ng-template>
+                    </ul>
+
+                    <a class='menu-trigger' (click)="toggleMenu()">
+                        <span>Menu</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</header>

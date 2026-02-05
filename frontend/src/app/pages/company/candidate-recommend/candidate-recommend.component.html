@@ -1,0 +1,112 @@
+<div class="candidate-recommend p-4">
+  <h2 class="mat-h2 mb-3">🤖 Ứng viên AI gợi ý</h2>
+
+  <mat-card class="filter-card mb-4" appearance="outlined">
+    <mat-card-content>
+      <div class="filter-grid">
+        
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Công việc</mat-label>
+          <mat-select [(value)]="selectedJobId" (selectionChange)="onFilterChange()">
+            <mat-option *ngFor="let job of jobs" [value]="job.job_id">
+              {{ job.title || 'Không có tiêu đề' }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Số lượng</mat-label>
+          <mat-select [(value)]="limit" (selectionChange)="onFilterChange()">
+            <mat-option [value]="10">10 ứng viên</mat-option>
+            <mat-option [value]="20">20 ứng viên</mat-option>
+            <mat-option [value]="50">50 ứng viên</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="score-filter-container">
+          <div class="filter-label">
+            <mat-icon class="text-gray-500 mr-2">filter_list</mat-icon>
+            <span>Điểm tối thiểu: <strong>{{ minScore }}%</strong></span>
+          </div>
+          <mat-slider min="0" max="100" step="5" discrete showTickMarks>
+            <input matSliderThumb
+                   [(ngModel)]="minScore"
+                   (ngModelChange)="onFilterChange()"
+                   name="minScore">
+          </mat-slider>
+        </div>
+
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="loading" class="state-container loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p class="mt-2 text-gray-500">Đang phân tích dữ liệu...</p>
+  </div>
+
+  <div *ngIf="error" class="state-container error">
+    <mat-icon color="warn" class="large-icon">error_outline</mat-icon>
+    <h3>Có lỗi xảy ra</h3>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!loading && !error && candidates.length === 0 && selectedJobId" class="state-container empty">
+    <mat-icon class="large-icon text-gray-400">search_off</mat-icon>
+    <h3>Không tìm thấy ứng viên</h3>
+    <p>Hãy thử giảm điểm tối thiểu xem sao nhé!</p>
+  </div>
+
+  <div class="candidates-grid" *ngIf="!loading && candidates.length > 0">
+    <mat-card *ngFor="let c of candidates" class="candidate-card" appearance="outlined">
+      
+      <div class="card-header-custom">
+        <div class="candidate-info">
+          <div class="mat-title-medium m-0">{{ c.student?.full_name || 'Ẩn danh' }}</div>
+          <div class="mat-body-small text-gray-500 flex-center">
+            <mat-icon class="tiny-icon">school</mat-icon> 
+            {{ c.student?.major || 'Chưa cập nhật' }}
+          </div>
+        </div>
+        
+        <div class="score-badge" 
+             [ngClass]="{
+                'bg-green': c.matching_score >= 80,
+                'bg-yellow': c.matching_score >= 50 && c.matching_score < 80,
+                'bg-red': c.matching_score < 50
+             }">
+          <span class="score-val">{{ c.matching_score | number:'1.0-0' }}%</span>
+          <span class="score-txt">MATCH</span>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <mat-card-content class="pt-3">
+        <div class="info-row mb-3">
+          <mat-icon class="text-gray-500 mr-2">email</mat-icon>
+          <span class="text-truncate">{{ c.student?.email || 'N/A' }}</span>
+        </div>
+
+        <div class="score-details-grid">
+          <div class="score-item">
+            <span class="label">Kỹ năng</span>
+            <mat-progress-bar mode="determinate" [value]="c.skill_match_score"></mat-progress-bar>
+            <span class="value">{{ c.skill_match_score | number:'1.0-0' }}%</span>
+          </div>
+          <div class="score-item">
+            <span class="label">Học vấn</span>
+            <mat-progress-bar mode="determinate" color="accent" [value]="c.education_score"></mat-progress-bar>
+            <span class="value">{{ c.education_score | number:'1.0-0' }}%</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end" class="gap-2">
+        <button mat-stroked-button color="primary" (click)="viewProfile(c)">Xem hồ sơ</button>
+        <button mat-raised-button color="accent" (click)="invite(c)">Mời</button>
+      </mat-card-actions>
+      
+    </mat-card>
+  </div>
+</div>

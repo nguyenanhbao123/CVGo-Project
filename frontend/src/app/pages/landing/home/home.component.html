@@ -1,0 +1,394 @@
+<!-- Preloader -->
+<div id="js-preloader" class="js-preloader" [class.loaded]="!loading">
+    <div class="preloader-inner">
+        <span class="dot"></span>
+        <div class="dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</div>
+
+<!-- Header -->
+<app-landing-header (loginClick)="showLogin()" (registerClick)="showRegister()"></app-landing-header>
+
+<!-- Main Banner -->
+<div class="main-banner">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="top-text header-text">
+                    <h6>Hơn {{ totalCompanies.toLocaleString() }} công ty đang hoạt động</h6>
+                    <h2>Tìm kiếm công việc phù hợp với bạn</h2>
+                </div>
+            </div>
+
+            <div class="col-lg-10 offset-lg-1">
+                <ul class="categories">
+                    <li *ngFor="let category of categories" (click)="filterByCategory(category.value)">
+                        <a href="javascript:void(0)">
+                            <span class="icon"><img [src]="category.icon" [alt]="category.name"></span>
+                            {{ category.name }}
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Featured Jobs / Applications Section -->
+<div class="recent-listing">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-heading">
+                    <!-- Dynamic heading based on user role -->
+                    <h2 *ngIf="!isCompanyView">Việc Làm Nổi Bật</h2>
+                    <h2 *ngIf="isCompanyView">Đơn Ứng Tuyển Gần Đây</h2>
+
+                    <h6 *ngIf="!isCompanyView">Khám phá ngay các cơ hội việc làm hấp dẫn</h6>
+                    <h6 *ngIf="isCompanyView">Quản lý các ứng viên đã nộp hồ sơ vào công ty</h6>
+                </div>
+            </div>
+
+            <div class="col-lg-12">
+                <!-- Loading -->
+                <div *ngIf="loadingJobs" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                </div>
+
+                <!-- COMPANY VIEW: Applications List -->
+                <div *ngIf="!loadingJobs && isCompanyView && applications.length > 0" class="row">
+                    <div *ngFor="let app of applications" class="col-lg-12 mb-4">
+                        <div class="listing-item application-item" style="transition: all 0.3s; cursor: pointer;">
+
+
+
+                            <!-- Status Badge -->
+                            <div class="status-badge" [ngClass]="{
+                                'badge-pending': app.status === 'pending',
+                                'badge-interview': app.status === 'interview',
+                                'badge-accepted': app.status === 'accepted',
+                                'badge-rejected': app.status === 'rejected'
+                            }" [style.top.px]="15">
+                                {{ app.status === 'pending' ? 'Chờ duyệt' :
+                                app.status === 'interview' ? 'Phỏng vấn' :
+                                app.status === 'accepted' ? 'Đã nhận' : 'Từ chối' }}
+                            </div>
+
+                            <!-- Match Score Badge beside Status -->
+                            <div *ngIf="app.matching_score" class="status-badge match-score"
+                                style="top: 15px; right: 120px; background-color: #e8f5e9; color: #2ecc71; border: 1px solid #2ecc71;">
+                                <i class="fa fa-chart-line me-1"></i>{{ app.matching_score | number:'1.0-0' }}% Phù hợp
+                            </div>
+
+                            <div class="left-image">
+                                <!-- Show avatar if available, otherwise show default -->
+                                <div class="candidate-avatar" *ngIf="!app.student_avatar">
+                                    <i class="fa fa-user-circle"></i>
+                                </div>
+                                <img *ngIf="app.student_avatar" [src]="getImageUrl(app.student_avatar)"
+                                    [alt]="app.student_name" (error)="handleImageError($event)"
+                                    style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
+                            </div>
+
+                            <div class="right-content align-self-center">
+                                <h4>{{ app.student_name }}</h4>
+
+                                <!-- University & Major -->
+                                <h6 *ngIf="app.student_university || app.student_major">
+                                    <i class="fa fa-graduation-cap"></i>
+                                    {{ app.student_university || 'Chưa cập nhật' }}
+                                    <span *ngIf="app.student_major"> - {{ app.student_major }}</span>
+                                </h6>
+
+                                <!-- Email -->
+                                <h6><i class="fa fa-envelope"></i> {{ app.student_email }}</h6>
+
+                                <!-- GPA Badge -->
+                                <span class="price" *ngIf="app.student_gpa">
+                                    <div class="icon"><i class="fa fa-trophy"
+                                            style="font-size: 20px; color: #ffd700;"></i></div>
+                                    GPA: {{ app.student_gpa | number:'1.2-2' }}/4.0
+                                </span>
+
+                                <!-- Job Applied -->
+                                <span class="price">
+                                    <div class="icon"><img src="assets/landing/images/listing-icon-01.png" alt=""></div>
+                                    Ứng tuyển: {{ app.job_title }}
+                                </span>
+
+                                <!-- Skills Tags -->
+                                <div *ngIf="app.student_skills && app.student_skills.length > 0"
+                                    class="skills-container mb-2">
+                                    <span class="skill-tag" *ngFor="let skill of app.student_skills.slice(0, 5)">
+                                        {{ skill }}
+                                    </span>
+                                    <span class="skill-tag more" *ngIf="app.student_skills.length > 5">
+                                        +{{ app.student_skills.length - 5 }}
+                                    </span>
+                                </div>
+
+                                <span class="details">
+                                    <em><i class="fa fa-calendar"></i> {{ app.applied_at | date:'dd/MM/yyyy HH:mm'
+                                        }}</em>
+                                </span>
+
+                                <div class="bottom-content">
+                                    <ul class="info">
+                                        <li><i class="fa fa-file-text"></i> ID: {{ app.application_id.substring(0, 8) }}
+                                        </li>
+
+                                        <!-- AI Score Breakdown (if available) -->
+                                        <li *ngIf="app.skill_match_score" class="score-detail">
+                                            <i class="fa fa-code"></i> Kỹ năng: {{ app.skill_match_score |
+                                            number:'1.0-0' }}%
+                                        </li>
+                                        <li *ngIf="app.education_score" class="score-detail">
+                                            <i class="fa fa-graduation-cap"></i> Học vấn: {{ app.education_score |
+                                            number:'1.0-0' }}%
+                                        </li>
+                                    </ul>
+                                    <div class="main-white-button">
+                                        <a [routerLink]="['/company/dashboard']">
+                                            <i class="fa fa-eye"></i> Xem chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDENT/GUEST VIEW: Jobs List -->
+                <div *ngIf="!loadingJobs && !isCompanyView && featuredJobs.length > 0" class="row">
+                    <div *ngFor="let job of featuredJobs" class="col-lg-12 mb-4">
+                        <div class="listing-item" style="transition: all 0.3s; cursor: pointer;">
+
+                            <!-- AI Score Badge -->
+                            <div *ngIf="job.score" class="score-badge">
+                                <i class="fa fa-star me-1"></i>{{ job.score | number:'1.0-0' }}% Match
+                            </div>
+
+                            <div class="left-image">
+                                <a [routerLink]="['/jobs', job.job_id]">
+                                    <img [src]="getImageUrl(job.company_logo)" [alt]="job.company_name"
+                                        (error)="handleImageError($event)">
+                                </a>
+                            </div>
+                            <div class="right-content align-self-center">
+                                <a [routerLink]="['/jobs', job.job_id]">
+                                    <h4>{{ job.title }}</h4>
+                                </a>
+                                <h6>
+                                    <i class="fa fa-building"></i> {{ job.company_name }}
+                                    <i *ngIf="job.is_verified" class="fa fa-check-circle ms-1" style="color: #1da1f2;"
+                                        title="Đã xác minh"></i>
+                                </h6>
+                                <span class="price">
+                                    <div class="icon"><img src="assets/landing/images/listing-icon-01.png" alt=""></div>
+                                    {{ formatSalary(job.salary_min, job.salary_max) }}
+                                </span>
+                                <span class="details">
+                                    <em><i class="fa fa-map-marker"></i> {{ job.province || job.location || 'Toàn quốc'
+                                        }}</em>
+                                </span>
+                                <div class="bottom-content">
+                                    <ul class="info">
+                                        <li><i class="fa fa-briefcase"></i> {{ job.job_type || 'Full-time' }}</li>
+                                        <li><i class="fa fa-users"></i> {{ job.positions || 1 }} vị trí</li>
+                                    </ul>
+                                    <div class="main-white-button">
+                                        <!-- Detail Score Button -->
+                                        <button *ngIf="job.score" (click)="viewMatchDetail(job, $event)"
+                                            class="btn-detail-score">
+                                            <i class="fa fa-bar-chart"></i> Điểm số
+                                        </button>
+
+                                        <a [routerLink]="['/jobs', job.job_id]">
+                                            <i class="fa fa-eye"></i> Chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination (works for both views) -->
+                <div *ngIf="!loadingJobs && (featuredJobs.length > 0 || applications.length > 0) && totalJobs > itemsPerPage"
+                    class="pagination-container">
+                    <ul class="pagination">
+                        <li [class.disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">
+                            <i class="fa fa-angle-left"></i>
+                        </li>
+                        <li *ngFor="let page of getPages()" [class.active]="currentPage === page"
+                            (click)="onPageChange(page)">
+                            {{ page }}
+                        </li>
+                        <li [class.disabled]="currentPage === getTotalPages()" (click)="onPageChange(currentPage + 1)">
+                            <i class="fa fa-angle-right"></i>
+                        </li>
+                    </ul>
+                </div>
+
+                <div *ngIf="!loadingJobs && (featuredJobs.length > 0 || applications.length > 0)"
+                    class="text-center mb-5" style="color: #8d99af;">
+                    Hiển thị {{ (currentPage - 1) * itemsPerPage + 1 }} - {{ Math.min(currentPage * itemsPerPage,
+                    totalJobs) }}
+                    trong tổng số {{ totalJobs }} kết quả
+                </div>
+
+                <!-- Empty State for Jobs -->
+                <div *ngIf="!loadingJobs && !isCompanyView && featuredJobs.length === 0" class="text-center py-5">
+                    <i class="fa fa-briefcase" style="font-size: 48px; color: #ccc;"></i>
+                    <h4 class="mt-3">Chưa có công việc nào</h4>
+                    <p>Hãy quay lại sau để xem các cơ hội mới!</p>
+                </div>
+
+                <!-- Empty State for Company Applications -->
+                <div *ngIf="!loadingJobs && isCompanyView && applications.length === 0" class="text-center py-5">
+                    <i class="fa fa-users" style="font-size: 48px; color: #ccc;"></i>
+                    <h4 class="mt-3">Chưa có ứng viên nào</h4>
+                    <p>Chưa có ứng viên nào nộp đơn vào công ty của bạn. Hãy đăng thêm tin tuyển dụng!</p>
+                    <a routerLink="/company/post-job" class="btn btn-primary mt-3">
+                        <i class="fa fa-plus"></i> Đăng tin tuyển dụng
+                    </a>
+                </div>
+
+                <!-- View More Button -->
+                <div *ngIf="!isCompanyView && featuredJobs.length > 0" class="text-center mt-4">
+                    <a routerLink="/jobs" class="btn btn-primary btn-lg">
+                        <i class="fa fa-arrow-right"></i> Xem tất cả việc làm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div *ngIf="!isCompanyView" class="cta-section"
+    style="background: linear-gradient(135deg, #1e1e2f 0%, #2b2d42 100%); padding: 80px 0;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 offset-lg-2 text-center text-white">
+                <h2 style="color: white; margin-bottom: 20px;">Tạo CV Chuyên Nghiệp Ngay</h2>
+                <p style="font-size: 18px; margin-bottom: 30px;">
+                    Sử dụng công cụ tạo CV miễn phí của chúng tôi để tạo một CV ấn tượng và nổi bật trong mắt nhà tuyển
+                    dụng
+                </p>
+                <a routerLink="/cv-builder" class="btn btn-light btn-lg">
+                    <i class="fa fa-file-text"></i> Tạo CV Miễn Phí
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<app-landing-footer></app-landing-footer>
+
+<!-- Auth Modals -->
+<div *ngIf="showLoginModal" id="loginModal" class="modal-overlay" (click)="closeLogin()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <span class="modal-close" (click)="closeLogin()">&times;</span>
+        <h2>Đăng nhập</h2>
+        <form #loginFormElem="ngForm" (ngSubmit)="handleLogin()">
+            <div class="form-group">
+                <input type="email" [(ngModel)]="loginForm.email" name="email" placeholder=" " required id="loginEmail">
+                <label for="loginEmail">Email</label>
+            </div>
+            <div class="form-group">
+                <input type="password" [(ngModel)]="loginForm.password" name="password" placeholder=" " required
+                    id="loginPassword">
+                <label for="loginPassword">Mật khẩu</label>
+            </div>
+            <button type="submit" class="btn-submit" [disabled]="loginLoading">
+                {{ loginLoading ? 'Đang đăng nhập...' : 'Đăng nhập' }}
+            </button>
+        </form>
+        <div class="modal-footer" style="margin-top: 20px;">
+            Chưa có tài khoản? <a href="javascript:void(0)" (click)="switchToRegister()">Đăng ký ngay</a>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="showRegisterModal" id="registerModal" class="modal-overlay" (click)="closeRegister()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <span class="modal-close" (click)="closeRegister()">&times;</span>
+        <h2>Đăng ký</h2>
+        <form #registerFormElem="ngForm" (ngSubmit)="handleRegister()">
+            <div class="form-group">
+                <input type="text" [(ngModel)]="registerForm.name" name="name" placeholder=" " required
+                    id="registerName">
+                <label for="registerName">Họ và tên</label>
+            </div>
+            <div class="form-group">
+                <input type="email" [(ngModel)]="registerForm.email" name="email" placeholder=" " required
+                    id="registerEmail">
+                <label for="registerEmail">Email</label>
+            </div>
+            <div class="form-group">
+                <input type="password" [(ngModel)]="registerForm.password" name="password" placeholder=" " required
+                    id="registerPassword">
+                <label for="registerPassword">Mật khẩu</label>
+            </div>
+            <div class="form-group">
+                <select [(ngModel)]="registerForm.role" name="role" class="form-select" required>
+                    <option value="">Chọn loại tài khoản</option>
+                    <option value="student">Ứng viên</option>
+                    <option value="company">Nhà tuyển dụng</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-submit" [disabled]="registerLoading">
+                {{ registerLoading ? 'Đang đăng ký...' : 'Đăng ký' }}
+            </button>
+        </form>
+        <div class="modal-footer" style="margin-top: 20px;">
+            Đã có tài khoản? <a href="javascript:void(0)" (click)="switchToLogin()">Đăng nhập</a>
+        </div>
+    </div>
+</div>
+
+<!-- Score Modal -->
+<div class="score-modal-overlay" *ngIf="showScoreModal" (click)="closeScoreModal()">
+    <div class="score-modal" (click)="$event.stopPropagation()">
+        <h3>Chi tiết điểm phù hợp</h3>
+        <p class="mb-4"><strong>{{selectedJobScore?.title}}</strong></p>
+
+        <div class="score-row">
+            <span>Tổng điểm phù hợp</span>
+            <span class="score-val text-success">{{selectedJobScore?.score | number:'1.0-1'}}%</span>
+        </div>
+        <div class="score-progress">
+            <div class="bar" [style.width.%]="selectedJobScore?.score"></div>
+        </div>
+
+        <div class="score-row mt-3">
+            <span>Kỹ năng chuyên môn</span>
+            <span class="score-val">{{selectedJobScore?.skill_match_score | number:'1.0-1'}}%</span>
+        </div>
+        <div class="score-progress">
+            <div class="bar" style="background: linear-gradient(90deg, #3498db, #5dade2)"
+                [style.width.%]="selectedJobScore?.skill_match_score"></div>
+        </div>
+
+        <div class="score-row mt-3">
+            <span>Hồ sơ & Học vấn</span>
+            <span class="score-val">{{selectedJobScore?.education_score | number:'1.0-1'}}%</span>
+        </div>
+        <div class="score-progress">
+            <div class="bar" style="background: linear-gradient(90deg, #f1c40f, #f39c12)"
+                [style.width.%]="selectedJobScore?.education_score"></div>
+        </div>
+
+        <button class="btn-close-modal" (click)="closeScoreModal()">Đóng cửa sổ</button>
+    </div>
+</div>
+```

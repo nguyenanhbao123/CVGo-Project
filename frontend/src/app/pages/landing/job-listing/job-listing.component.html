@@ -1,0 +1,253 @@
+<!-- Header -->
+<app-landing-header (loginClick)="showLogin()" (registerClick)="showRegister()"></app-landing-header>
+
+<!-- Page Heading -->
+<div class="page-heading">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="top-text header-text">
+                    <h6>Khám phá ngay</h6>
+                    <h2>Danh sách công việc và cơ hội nghề nghiệp</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter & Search Section (Pill Shape) -->
+<div class="container">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="glass-effect">
+                <form (ngSubmit)="applyFilters()">
+                    <div class="row">
+                        <!-- Keyword -->
+                        <div class="col-md-3">
+                            <input type="text" [(ngModel)]="filters.keyword" name="keyword" class="form-control"
+                                placeholder="Nhập vị trí, công ty..." autocomplete="off">
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-md-3">
+                            <select [(ngModel)]="filters.location" name="location" class="form-select">
+                                <option value="">Tất cả khu vực</option>
+                                <option value="TP.HCM">TP HCM</option>
+                                <option value="Hà Nội">Hà Nội</option>
+                                <option value="Đà Nẵng">Đà Nẵng</option>
+                                <option value="Cần Thơ">Cần Thơ</option>
+                                <option value="Hải Phòng">Hải Phòng</option>
+                            </select>
+                        </div>
+
+                        <!-- Salary -->
+                        <div class="col-md-3">
+                            <select [(ngModel)]="filters.salary" name="salary" class="form-select">
+                                <option value="">Tất cả mức lương</option>
+                                <option value="5000000-10000000">5 - 10 triệu</option>
+                                <option value="10000000-15000000">10 - 15 triệu</option>
+                                <option value="15000000-20000000">15 - 20 triệu</option>
+                                <option value="20000000-30000000">20 - 30 triệu</option>
+                                <option value="30000000">30 triệu+</option>
+                            </select>
+                        </div>
+
+                        <!-- Search Button -->
+                        <div class="col-md-3">
+                            <button type="submit">
+                                <i class="fa fa-search"></i> Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Active Filters & Clear Button (Outside inputs) -->
+                <div *ngIf="hasActiveFilters()" class="text-center mt-3"
+                    style="position: absolute; width: 100%; bottom: -50px; left: 0;">
+                    <span class="badge bg-secondary me-2 p-2">
+                        Đang lọc {{ totalJobs }} công việc
+                    </span>
+                    <button class="btn btn-sm btn-outline-danger bg-white" (click)="clearFilters()">
+                        <i class="fa fa-times"></i> Xóa bộ lọc
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toggle View Mode for Students -->
+<div *ngIf="isStudent" class="container" style="margin-top: 60px; text-align: center;">
+    <div class="btn-group" role="group" aria-label="Job View Mode">
+        <button type="button" class="btn" [class.btn-primary]="viewMode === 'recommended'"
+            [class.btn-outline-primary]="viewMode !== 'recommended'" (click)="switchMode('recommended')">
+            <i class="fa fa-star me-2"></i>Gợi ý cho bạn
+        </button>
+        <button type="button" class="btn" [class.btn-primary]="viewMode === 'all'"
+            [class.btn-outline-primary]="viewMode !== 'all'" (click)="switchMode('all')">
+            <i class="fa fa-list me-2"></i>Tất cả việc làm
+        </button>
+    </div>
+</div>
+
+<!-- Jobs Listing -->
+<div class="recent-listing" style="margin-top: 30px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <!-- Loading -->
+                <div *ngIf="loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                    <p class="mt-3">Đang tải danh sách công việc...</p>
+                </div>
+
+                <!-- Jobs List -->
+                <div *ngIf="!loading && jobs.length > 0" class="row">
+                    <div *ngFor="let job of jobs" class="col-lg-12 mb-4">
+                        <div class="listing-item" style="transition: all 0.3s; cursor: pointer;"
+                            (click)="viewJobDetail(job.job_id)">
+
+                            <!-- AI Score Badge -->
+                            <div *ngIf="job.score" class="score-badge">
+                                <i class="fa fa-star me-1"></i>{{ job.score | number:'1.0-0' }}% Match
+                            </div>
+
+                            <div class="left-image">
+                                <a [routerLink]="['/jobs', job.job_id]">
+                                    <img [src]="getImageUrl(job.company_logo)" [alt]="job.company_name"
+                                        (error)="handleImageError($event)"
+                                        style="width: 100%; height: 100%; object-fit: cover;">
+                                </a>
+                            </div>
+                            <div class="right-content align-self-center">
+                                <a [routerLink]="['/jobs', job.job_id]">
+                                    <h4>{{ job.title }}</h4>
+                                </a>
+                                <h6>
+                                    <i class="fa fa-building"></i> {{ job.company_name }}
+                                    <i *ngIf="job.is_verified" class="fa fa-check-circle ms-1" style="color: #1da1f2;"
+                                        title="Đã xác minh"></i>
+                                </h6>
+                                <span class="price">
+                                    <div class="icon"><img src="assets/landing/images/listing-icon-01.png" alt=""></div>
+                                    {{ formatSalary(job.salary_min, job.salary_max) }}
+                                </span>
+                                <span class="details">
+                                    <em><i class="fa fa-map-marker"></i> {{ job.province || job.location || 'Toàn quốc'
+                                        }}</em>
+                                </span>
+                                <div class="bottom-content">
+                                    <ul class="info">
+                                        <li><i class="fa fa-briefcase"></i> {{ job.job_type || 'Full-time' }}</li>
+                                        <li><i class="fa fa-users"></i> {{ job.positions || 1 }} vị trí</li>
+                                        <li *ngIf="job.created_at">
+                                            <i class="fa fa-calendar"></i> {{ formatDate(job.created_at) }}
+                                        </li>
+                                    </ul>
+                                    <div class="main-white-button">
+                                        <!-- Detail Score Button -->
+                                        <button *ngIf="job.score" (click)="viewMatchDetail(job, $event)"
+                                            class="btn-detail-score">
+                                            <i class="fa fa-bar-chart"></i> Điểm số
+                                        </button>
+
+                                        <a href="javascript:void(0)" [routerLink]="['/jobs', job.job_id]">
+                                            <i class="fa fa-eye"></i> Chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score Modal -->
+                <div class="score-modal-overlay" *ngIf="showScoreModal" (click)="closeScoreModal()">
+                    <div class="score-modal" (click)="$event.stopPropagation()">
+                        <h3>Chi tiết điểm phù hợp</h3>
+                        <p class="mb-4"><strong>{{selectedJobScore?.title}}</strong></p>
+
+                        <!-- Overall -->
+                        <div class="score-row">
+                            <span>Tổng điểm phù hợp</span>
+                            <span class="score-val text-success">{{selectedJobScore?.score | number:'1.0-1'}}%</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="bar" [style.width.%]="selectedJobScore?.score"></div>
+                        </div>
+
+                        <!-- Skills -->
+                        <div class="score-row mt-3">
+                            <span>Kỹ năng chuyên môn</span>
+                            <span class="score-val">{{selectedJobScore?.skill_match_score | number:'1.0-1'}}%</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="bar" style="background: linear-gradient(90deg, #3498db, #5dade2)"
+                                [style.width.%]="selectedJobScore?.skill_match_score"></div>
+                        </div>
+
+                        <!-- Edu -->
+                        <div class="score-row mt-3">
+                            <span>Hồ sơ & Học vấn</span>
+                            <span class="score-val">{{selectedJobScore?.education_score | number:'1.0-1'}}%</span>
+                        </div>
+                        <div class="score-progress">
+                            <div class="bar" style="background: linear-gradient(90deg, #f1c40f, #f39c12)"
+                                [style.width.%]="selectedJobScore?.education_score"></div>
+                        </div>
+
+                        <button class="btn-close-modal" (click)="closeScoreModal()">Đóng cửa sổ</button>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div *ngIf="!loading && jobs.length === 0" class="text-center py-5">
+                    <i class="fa fa-search" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+                    <h4>Không tìm thấy công việc phù hợp</h4>
+
+                    <div *ngIf="viewMode === 'recommended'">
+                        <p>Hiện chưa có công việc nào được AI gợi ý cho bạn.</p>
+                        <button class="btn btn-primary mt-3" (click)="switchMode('all')">
+                            Xem tất cả việc làm
+                        </button>
+                    </div>
+
+                    <div *ngIf="viewMode !== 'recommended'">
+                        <p>Hãy thử điều chỉnh bộ lọc hoặc tìm kiếm với từ khóa khác</p>
+                        <button class="btn btn-primary mt-3" (click)="clearFilters()">
+                            <i class="fa fa-refresh"></i> Xóa bộ lọc
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div *ngIf="!loading && jobs.length > 0 && totalJobs > pageSize" class="pagination-container">
+                    <ul class="pagination">
+                        <li [class.disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+                            <i class="fa fa-angle-left"></i>
+                        </li>
+
+                        <li *ngFor="let page of getPageNumbers()" [class.active]="currentPage === page"
+                            (click)="goToPage(page)">
+                            {{ page }}
+                        </li>
+
+                        <li [class.disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+                            <i class="fa fa-angle-right"></i>
+                        </li>
+                    </ul>
+                </div>
+
+                <div *ngIf="!loading && jobs.length > 0" class="text-center mb-5" style="color: #8d99af;">
+                    Hiển thị {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalJobs) }}
+                    trong tổng số {{ totalJobs }} công việc
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<app-landing-footer></app-landing-footer>

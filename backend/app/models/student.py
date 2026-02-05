@@ -19,6 +19,11 @@ class Student(db.Model):
     gpa = db.Column(db.Numeric(3, 2))
     avatar_url = db.Column(db.String(255))
     bio = db.Column(db.Text)
+    title = db.Column(db.String(150))
+    social_links = db.Column(db.Text)
+    marital_status = db.Column(db.String(50))
+    certifications = db.Column(db.Text)
+    hobbies = db.Column(db.Text)
     cv_pdf_url = db.Column(db.String(255))
     profile_completed = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -39,6 +44,11 @@ class Student(db.Model):
             'phone': self.phone,
             'date_of_birth': self.date_of_birth.isoformat() if self.date_of_birth else None,
             'gender': self.gender,
+            'title': self.title,
+            'social_links': self.social_links,
+            'marital_status': self.marital_status,
+            'certifications': self.certifications,
+            'hobbies': self.hobbies,
             'province': self.province,
             'district': self.district,
             'address_detail': self.address_detail,

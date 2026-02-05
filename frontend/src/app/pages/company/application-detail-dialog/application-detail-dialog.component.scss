@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  font-family: 'Roboto', sans-serif;
+}
+
+h2[mat-dialog-title] {
+  margin: 0;
+  padding: 20px 24px;
+  background: linear-gradient(90deg, #3f51b5, #5c6bc0);
+  color: white;
+  border-radius: 4px 4px 0 0;
+  font-size: 1.4rem;
+}
+
+mat-dialog-content {
+  padding: 24px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.info-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  p {
+    margin: 8px 0;
+    strong {
+      color: #3f51b5;
+    }
+  }
+}
+
+.letter-box {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 24px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+mat-dialog-actions {
+  padding: 16px 24px;
+  border-top: 1px solid #e0e0e0;
+  justify-content: flex-end !important;
+
+  button {
+    min-width: 120px;
+    margin-left: 12px !important;
+  }
+}
+
+button[mat-raised-button] {
+  background-color: #4caf50 !important;
+}

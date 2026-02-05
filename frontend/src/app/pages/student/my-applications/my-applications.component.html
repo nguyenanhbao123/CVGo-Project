@@ -1,0 +1,178 @@
+<div class="my-applications-container">
+    <div class="header">
+        <h1>
+            <mat-icon>assignment</mat-icon>
+            Đơn Ứng Tuyển Của Tôi
+        </h1>
+        <p class="subtitle">Theo dõi tiến trình và quản lý các đơn ứng tuyển của bạn</p>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Đang tải danh sách...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && applications.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">inbox</mat-icon>
+        <h3>Chưa có đơn ứng tuyển nào</h3>
+        <p>Bạn chưa nộp đơn ứng tuyển vào vị trí nào. Hãy tìm việc phù hợp với bạn!</p>
+        <button mat-raised-button color="primary" routerLink="/student/jobs">
+            <mat-icon>search</mat-icon>
+            Tìm việc ngay
+        </button>
+    </div>
+
+    <!-- Applications List -->
+    <div *ngIf="!loading && applications.length > 0" class="applications-list">
+        <div class="stats-summary">
+            <div class="stat-card">
+                <span class="stat-number">{{ applications.length }}</span>
+                <span class="stat-label">Tổng số đơn</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ countByStatus('pending') }}</span>
+                <span class="stat-label">Đang chờ</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ countByStatus('interview') }}</span>
+                <span class="stat-label">Phỏng vấn</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ countByStatus('accepted') }}</span>
+                <span class="stat-label">Đã nhận</span>
+            </div>
+        </div>
+
+        <mat-card *ngFor="let app of applications" class="application-card">
+            <!-- Card Header -->
+            <mat-card-header>
+                <mat-icon mat-card-avatar [ngClass]="getStatusClass(app.status)">
+                    {{ getStatusIcon(app.status) }}
+                </mat-icon>
+                <mat-card-title>{{ app.job_title }}</mat-card-title>
+                <mat-card-subtitle>
+                    <mat-icon class="inline-icon">business</mat-icon>
+                    {{ app.company_name }}
+                </mat-card-subtitle>
+
+                <!-- Status Badge -->
+                <div class="status-badge-container">
+                    <mat-chip [ngClass]="getStatusClass(app.status)">
+                        {{ getStatusText(app.status) }}
+                    </mat-chip>
+                </div>
+            </mat-card-header>
+
+            <mat-card-content>
+                <!-- Timeline Status (chỉ hiện khi không rejected) -->
+                <div *ngIf="app.status !== 'rejected'" class="timeline-container">
+                    <h4>
+                        <mat-icon>timeline</mat-icon>
+                        Tiến trình ứng tuyển
+                    </h4>
+                    <div class="timeline">
+                        <div *ngFor="let step of statusSteps; let i = index" class="timeline-step"
+                            [class.active]="isStepActive(app.status, step.key)"
+                            [class.current]="app.status === step.key">
+                            <div class="timeline-icon">
+                                <mat-icon>{{ step.icon }}</mat-icon>
+                            </div>
+                            <div class="timeline-label">{{ step.label }}</div>
+                            <div *ngIf="i < statusSteps.length - 1" class="timeline-line"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rejected Message -->
+                <div *ngIf="app.status === 'rejected'" class="rejected-container">
+                    <mat-icon class="rejected-icon">cancel</mat-icon>
+                    <p class="rejected-message">
+                        Rất tiếc, đơn ứng tuyển của bạn đã bị từ chối.
+                        Đừng nản lòng, hãy tiếp tục tìm kiếm cơ hội phù hợp khác!
+                    </p>
+                </div>
+
+                <mat-divider></mat-divider>
+
+                <!-- Application Info -->
+                <div class="application-info">
+                    <div class="info-row">
+                        <mat-icon>event</mat-icon>
+                        <span><strong>Ngày nộp:</strong> {{ formatDate(app.applied_at) }}</span>
+                    </div>
+                    <div class="info-row" *ngIf="app.reviewed_at">
+                        <mat-icon>rate_review</mat-icon>
+                        <span><strong>Ngày xét duyệt:</strong> {{ formatDate(app.reviewed_at) }}</span>
+                    </div>
+                    <div class="info-row" *ngIf="app.notes">
+                        <mat-icon>note</mat-icon>
+                        <span><strong>Ghi chú từ công ty:</strong> {{ app.notes }}</span>
+                    </div>
+                </div>
+
+                <mat-divider></mat-divider>
+
+                <!-- Company Contact Info -->
+                <div class="contact-info">
+                    <h4>
+                        <mat-icon>contact_mail</mat-icon>
+                        Thông tin liên hệ
+                    </h4>
+                    <div class="contact-grid">
+                        <div class="contact-item" *ngIf="app.company_email">
+                            <mat-icon>email</mat-icon>
+                            <div class="contact-details">
+                                <span class="contact-label">Email:</span>
+                                <a [href]="'mailto:' + app.company_email" class="contact-link">
+                                    {{ app.company_email }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="contact-item" *ngIf="app.company_phone">
+                            <mat-icon>phone</mat-icon>
+                            <div class="contact-details">
+                                <span class="contact-label">Điện thoại:</span>
+                                <a [href]="'tel:' + app.company_phone" class="contact-link">
+                                    {{ app.company_phone }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="contact-item" *ngIf="app.company_website">
+                            <mat-icon>language</mat-icon>
+                            <div class="contact-details">
+                                <span class="contact-label">Website:</span>
+                                <a [href]="app.company_website" target="_blank" class="contact-link">
+                                    {{ app.company_website }}
+                                    <mat-icon class="external-icon">open_in_new</mat-icon>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-card-content>
+
+            <!-- Card Actions -->
+            <mat-card-actions>
+                <button mat-raised-button color="primary" [routerLink]="['/student/jobs', app.job_id]">
+                    <mat-icon>visibility</mat-icon>
+                    Xem chi tiết công việc
+                </button>
+
+                <!-- AI Interview Button -->
+                <button mat-raised-button style="background: #9c27b0; color: white; margin-left: 8px;"
+                    [routerLink]="['/student/interview', app.application_id]">
+                    <mat-icon>record_voice_over</mat-icon>
+                    Phỏng vấn thử AI
+                </button>
+
+                <button *ngIf="canWithdraw(app.status)" mat-raised-button color="warn"
+                    (click)="withdrawApplication(app)">
+                    <mat-icon>cancel</mat-icon>
+                    Rút đơn ứng tuyển
+                </button>
+            </mat-card-actions>
+        </mat-card>
+    </div>
+</div>

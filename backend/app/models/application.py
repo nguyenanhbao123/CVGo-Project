@@ -18,8 +18,9 @@ class Application(db.Model):
         db.UniqueConstraint('student_id', 'job_id', name='unique_application'),
     )
     
-    def to_dict(self):
-        return {
+    
+    def to_dict(self, include_student=False):
+        result = {
             'application_id': self.application_id,
             'student_id': self.student_id,
             'job_id': self.job_id,
@@ -29,3 +30,15 @@ class Application(db.Model):
             'reviewed_at': self.reviewed_at.isoformat() if self.reviewed_at else None,
             'notes': self.notes
         }
+        
+        # Include student info if requested
+        if include_student and hasattr(self, 'student') and self.student:
+            from app.models.student import Student
+            student = Student.query.get(self.student_id)
+            if student:
+                result['student_name'] = student.full_name
+                result['student_email'] = student.user.email if student.user else None
+                result['cv_url'] = student.cv_pdf_url  # Đúng field name
+        
+        
+        return result

@@ -18,6 +18,13 @@ class Company(db.Model):
     address_detail = db.Column(db.Text)
     phone = db.Column(db.String(15))
     is_verified = db.Column(db.Boolean, default=False)
+    
+    # New Verification Columns
+    tax_image_url = db.Column(db.String(255))
+    contract_image_url = db.Column(db.String(255))
+    verification_status = db.Column(db.Enum('none', 'pending', 'approved', 'rejected'), default='none')
+    rejection_reason = db.Column(db.Text)
+    
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
@@ -39,5 +46,9 @@ class Company(db.Model):
             'address_detail': self.address_detail,
             'phone': self.phone,
             'is_verified': self.is_verified,
+            'tax_image_url': self.tax_image_url,
+            'contract_image_url': self.contract_image_url,
+            'verification_status': self.verification_status,
+            'rejection_reason': self.rejection_reason,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }

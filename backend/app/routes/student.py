@@ -6,6 +6,7 @@ from app.models.user import User
 from datetime import datetime
 from app.models.student_skill import StudentSkill
 from app.models.experience import Experience
+from app.models.skill import Skill
 from app.ai.matcher import JobStudentMatcher  # <--- Thêm dòng này
 import uuid
 
@@ -43,9 +44,30 @@ def get_profile():
                 'message': 'Không tìm thấy thông tin sinh viên'
             }), 404
         
+        data = student.to_dict()
+        
+        # Add skills
+        try:
+            data['skills'] = [s.skill.skill_name for s in student.skills if s.skill]
+        except Exception:
+            data['skills'] = []
+
+        # Add experiences
+        try:
+            data['experience'] = [{
+                'position': e.title,  # map title to position for frontend consistency
+                'company': e.company_name,
+                'description': e.description,
+                'start_date': e.start_date.isoformat() if e.start_date else None,
+                'end_date': e.end_date.isoformat() if e.end_date else None,
+                'is_current': e.is_current
+            } for e in student.experiences]
+        except Exception:
+            data['experience'] = []
+            
         return jsonify({
             'success': True,
-            'data': student.to_dict()
+            'data': data
         }), 200
         
     except Exception as e:
@@ -195,7 +217,12 @@ def save_cv_step1():
         # Update personal info
         student.full_name = data.get('full_name', student.full_name)
         student.phone = data.get('phone', student.phone)
-        student.date_of_birth = data.get('date_of_birth', student.date_of_birth)
+        dob = data.get('date_of_birth', student.date_of_birth)
+        if dob == '':
+            student.date_of_birth = None
+        else:
+            student.date_of_birth = dob
+
         student.gender = data.get('gender', student.gender)
         student.province = data.get('province', student.province)
         student.district = data.get('district', student.district)
@@ -495,3 +522,159 @@ def save_cv_step4():
             'success': False,
             'message': f'Lỗi server: {str(e)}'
         }), 500
+
+
+@bp.route('/cv/save-full', methods=['POST'])
+@jwt_required()
+def save_full_cv():
+    """
+    Lưu toàn bộ CV từ trình tạo CV (Thay thế các bước lẻ)
+    """
+    try:
+        user_id = get_jwt_identity()
+        data = request.get_json()
+        print(f"📥 Received CV Data for user {user_id}: {data}") # Debug log
+
+        student = Student.query.filter_by(user_id=user_id).first()
+        if not student:
+            return jsonify({'success': False, 'message': 'User not found'}), 404
+
+        # 1. Personal Info
+        student.full_name = data.get('name', student.full_name)
+        student.phone = data.get('phone', student.phone)
+        student.address_detail = data.get('address', student.address_detail)
+        # Use bio or objective
+        bio = data.get('objective') or data.get('bio')
+        if bio:
+            student.bio = bio
+
+        dob = data.get('birthDate')
+        if dob and str(dob).strip():
+            try:
+                # Basic validation: check if looks like date
+                student.date_of_birth = dob
+            except Exception as d_err:
+                print(f"⚠️ Date Error: {d_err}")
+
+        student.title = data.get('position', student.title)
+        student.social_links = data.get('social')
+        student.marital_status = data.get('maritalStatus')
+        student.certifications = data.get('certifications')
+        student.hobbies = data.get('hobbies')
+
+        # Handle Photo (Base64)
+        try:
+            photo_data = data.get('photo')
+            if photo_data and photo_data.startswith('data:image'):
+                import base64
+                import os
+                import time
+                from flask import current_app
+                
+                # Format: data:image/png;base64,.....
+                header, encoded = photo_data.split(',', 1)
+                ext = 'png'
+                if 'jpeg' in header or 'jpg' in header: ext = 'jpg'
+                
+                file_data = base64.b64decode(encoded)
+                filename = f"avatar_{student.student_id}_{int(time.time())}.{ext}"
+                
+                upload_dir = os.path.join(current_app.root_path, 'static', 'uploads')
+                if not os.path.exists(upload_dir):
+                    os.makedirs(upload_dir)
+                    
+                filepath = os.path.join(upload_dir, filename)
+                with open(filepath, 'wb') as f:
+                    f.write(file_data)
+                    
+                student.avatar_url = f"/static/uploads/{filename}"
+                print(f"✅ Saved avatar to {filepath}")
+        except Exception as pic_err:
+            print(f"⚠️ Error saving photo (Skipping): {pic_err}")
+
+        # 2. Education (Take first item as main education)
+        edus = data.get('education', [])
+        if isinstance(edus, list) and len(edus) > 0:
+            first = edus[0]
+            student.university = first.get('school', student.university)
+            student.major = first.get('major', student.major)
+            # Try to extract year from duration if possible
+
+        # 3. Experience (Replace all)
+        Experience.query.filter_by(student_id=student.student_id).delete()
+        exps = data.get('experiences', [])
+        if isinstance(exps, list):
+            for item in exps:
+                exp = Experience(
+                    experience_id=f"EXP{uuid.uuid4().hex[:8].upper()}",
+                    student_id=student.student_id,
+                    title=item.get('position', 'Job'),
+                    company_name=item.get('company', ''),
+                    description=item.get('description', ''),
+                    type='work',
+                    # Use provided dates or null if format mismatch (Handle in frontend ideally)
+                    start_date=None,
+                    end_date=None
+                )
+                db.session.add(exp)
+
+        # 4. Skills (Parse string with optional Level)
+        skill_str = data.get('skills', '')
+        if skill_str and isinstance(skill_str, str):
+            StudentSkill.query.filter_by(student_id=student.student_id).delete()
+            
+            # Helper to parse level
+            def detect_level(text):
+                text_lower = text.lower()
+                if 'expert' in text_lower or 'chuyên gia' in text_lower: return 'expert'
+                if 'advanced' in text_lower or 'nâng cao' in text_lower or 'senior' in text_lower: return 'advanced'
+                if 'beginner' in text_lower or 'cơ bản' in text_lower or 'junior' in text_lower or 'mới' in text_lower: return 'beginner'
+                return 'intermediate' 
+
+            # Split by comma or semicolon
+            raw_skills = [s.strip() for s in skill_str.replace(';', ',').split(',') if s.strip()]
+            
+            for raw in raw_skills:
+                # Check for format "SkillName (Level)" or "SkillName - Level"
+                skill_name = raw
+                level = 'intermediate' # Default
+                
+                # Simple extraction logic
+                if '(' in raw and ')' in raw:
+                    parts = raw.split('(')
+                    skill_name = parts[0].strip()
+                    level_part = parts[1].replace(')', '').strip()
+                    level = detect_level(level_part)
+                elif '-' in raw:
+                    parts = raw.split('-')
+                    skill_name = parts[0].strip()
+                    level_part = parts[1].strip()
+                    level = detect_level(level_part)
+                
+                # Find skill ID in DB
+                skill = Skill.query.filter(Skill.skill_name.ilike(skill_name)).first()
+                if skill:
+                    ss = StudentSkill(student_id=student.student_id, skill_id=skill.skill_id, proficiency_level=level)
+                    db.session.add(ss)
+                    print(f"   + Set Skill: {skill.skill_name} | Level: {level}")
+
+        student.updated_at = datetime.utcnow()
+        student.profile_completed = True
+        db.session.commit()
+        print("✅ Data committed successfully")
+
+        # Run AI Matcher
+        try:
+             matcher = JobStudentMatcher()
+             matcher.run_matching_for_student(student)
+        except Exception as e:
+             print(f"AI Match Error: {e}")
+
+        return jsonify({'success': True, 'message': 'Lưu CV thành công & Đã cập nhật điểm matching'}), 200
+
+    except Exception as e:
+        db.session.rollback()
+        import traceback
+        traceback.print_exc() # Print full stack trace to server console
+        print(f"❌ Save CV Error: {str(e)}")
+        return jsonify({'success': False, 'message': str(e)}), 500

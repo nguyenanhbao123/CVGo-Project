@@ -1,0 +1,96 @@
+<div class="admin-dashboard">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-left">
+            <h2>Tổng quan hệ thống</h2>
+            <p>Báo cáo hiệu quả vận hành và tăng trưởng</p>
+        </div>
+        <div class="header-right">
+            <!-- Simple filter simulation -->
+            <select class="time-filter">
+                <option value="6m">6 tháng gần nhất</option>
+                <option value="1y">1 năm gần nhất</option>
+            </select>
+            <button class="btn-refresh" (click)="loadStats()" [disabled]="isLoading">
+                <mat-icon [class.spin]="isLoading">sync</mat-icon> Làm mới
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div *ngIf="isLoading" class="loading-container">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div *ngIf="!isLoading" class="dashboard-content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <mat-icon>people</mat-icon>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.overview.total_students }}</h3>
+                    <p>Tổng ứng viên</p>
+                </div>
+                <div class="stat-trend up">
+                    <mat-icon>trending_up</mat-icon> +12%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <mat-icon>business</mat-icon>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.overview.total_companies }}</h3>
+                    <p>Doanh nghiệp</p>
+                </div>
+                <div class="stat-trend up">
+                    <mat-icon>trending_up</mat-icon> +5%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <mat-icon>work</mat-icon>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.overview.active_jobs }}</h3>
+                    <p>Tin tuyển dụng</p>
+                </div>
+                <div class="stat-trend down">
+                    <mat-icon>trending_down</mat-icon> -2%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <mat-icon>auto_awesome</mat-icon>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.overview.match_rate }}%</h3>
+                    <p>Tỷ lệ khớp AI</p>
+                </div>
+                <div class="stat-trend up">
+                    <mat-icon>trending_up</mat-icon> +8%
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="chart-container main-chart">
+                <div class="chart-header">
+                    <h3>Xu hướng tăng trưởng</h3>
+                </div>
+                <div class="chart-body">
+                    <!-- <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'"
+                        [legend]="lineChartLegend">
+                    </canvas> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

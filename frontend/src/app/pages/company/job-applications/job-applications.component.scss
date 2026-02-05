@@ -1,0 +1,242 @@
+.applications-container {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.loading-state {
+    ::ng-deep .mat-mdc-progress-spinner circle {
+        stroke: white;
+    }
+
+    p {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+}
+
+.header-section {
+    .back-btn {
+        background: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+
+        &:hover {
+            transform: translateX(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    }
+
+    .page-title {
+        color: white;
+        font-weight: 700;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        .title-icon {
+            font-size: 2.5rem;
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+    }
+
+    .job-subtitle {
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1rem;
+
+        strong {
+            color: white;
+            font-weight: 700;
+        }
+    }
+}
+
+// Empty State
+.empty-state {
+    animation: fadeInUp 0.8s ease-out;
+    padding: 4rem 2rem;
+
+    .empty-icon {
+        background: white;
+        width: 120px;
+        height: 120px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .large-icon {
+        font-size: 60px;
+        width: 60px;
+        height: 60px;
+        color: #4facfe;
+    }
+
+    h5 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+
+    p {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 1.05rem;
+    }
+
+    button {
+        margin-top: 1rem;
+        padding: 0.75rem 2rem;
+        border-radius: 24px;
+        font-weight: 600;
+        border-color: white;
+        color: white;
+        transition: all 0.3s ease;
+
+        &:hover {
+            background: white;
+            color: #4facfe;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    }
+}
+
+// Table Container
+.table-container {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.applications-card {
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    border: none;
+    overflow: hidden;
+}
+
+// Table Styling
+::ng-deep .mat-mdc-table {
+    background: transparent;
+
+    .mat-mdc-header-row {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+
+        .mat-mdc-header-cell {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 1.25rem 1rem;
+            border-bottom: 2px solid #4facfe;
+        }
+    }
+
+    .mat-mdc-row {
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+
+        &:hover {
+            background-color: #f0f9ff;
+            border-left-color: #4facfe;
+            transform: translateX(2px);
+        }
+
+        .mat-mdc-cell {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+    }
+}
+
+// Student Info
+.student-info {
+    display: flex;
+    align-items: center;
+
+    .avatar-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+
+    .student-email {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+}
+
+// Chips
+::ng-deep .mat-mdc-chip {
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+// Animations
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .applications-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .header-section .page-title {
+        font-size: 1.5rem;
+
+        .title-icon {
+            font-size: 2rem;
+            width: 2rem;
+            height: 2rem;
+        }
+    }
+
+    ::ng-deep .mat-mdc-table {
+        font-size: 0.85rem;
+
+        .mat-mdc-header-cell,
+        .mat-mdc-cell {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+
+    .student-info .avatar-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}

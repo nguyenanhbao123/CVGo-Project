@@ -1,0 +1,238 @@
+<div class="cv-builder-container">
+  <div class="page-header text-center mb-4">
+    <h2>Hồ Sơ Của Tôi</h2>
+    <p class="text-muted">Hoàn thiện 4 bước để có một CV chuyên nghiệp</p>
+  </div>
+
+  <mat-stepper [linear]="false" #stepper class="custom-stepper">
+
+    <!-- STEP 1: THÔNG TIN CÁ NHÂN -->
+    <mat-step [stepControl]="personalForm">
+      <ng-template matStepLabel>Thông tin cá nhân</ng-template>
+
+      <form [formGroup]="personalForm" class="p-3">
+        <div class="row">
+          <!-- Avatar (Placeholder UI) -->
+          <div class="col-12 text-center mb-4">
+            <div class="avatar-circle">
+              <i class="fa fa-user fa-3x text-secondary"></i>
+            </div>
+            <small class="d-block mt-2 text-muted">Ảnh đại diện (Sẽ hiển thị trên CV)</small>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="full_name" placeholder="Nguyễn Văn A">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control" formControlName="phone" placeholder="0901234567">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" value="Email từ tài khoản (Read-only)" disabled>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Ngày sinh</label>
+            <input type="date" class="form-control" formControlName="date_of_birth">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Giới tính</label>
+            <select class="form-control" formControlName="gender">
+              <option value="male">Nam</option>
+              <option value="female">Nữ</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+            <select #provinceSelect class="form-control" formControlName="province"
+              (change)="onProvinceChange(provinceSelect.value)">
+              <option value="">Chọn Tỉnh thành</option>
+              <option *ngFor="let p of provinces" [value]="p.name">{{ p.name }}</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Quận / Huyện</label>
+            <select class="form-control" formControlName="district">
+              <option value="">Chọn Quận huyện</option>
+              <option *ngFor="let d of districts" [value]="d.name">{{ d.name }}</option>
+            </select>
+          </div>
+
+          <div class="col-md-12 mb-3">
+            <label class="form-label">Địa chỉ chi tiết</label>
+            <input type="text" class="form-control" formControlName="address_detail" placeholder="Số nhà, tên đường...">
+          </div>
+
+          <div class="col-12 mb-3">
+            <label class="form-label">Giới thiệu bản thân / Mục tiêu nghề nghiệp</label>
+            <textarea class="form-control" formControlName="bio" rows="4"
+              placeholder="Viết ngắn gọn về bản thân, mục tiêu nghề nghiệp..."></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button class="btn btn-primary" (click)="saveStep1(); stepper.next()">
+            Lưu & Tiếp tục <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- STEP 2: HỌC VẤN -->
+    <mat-step [stepControl]="educationForm">
+      <ng-template matStepLabel>Học vấn</ng-template>
+
+      <form [formGroup]="educationForm" class="p-3">
+        <div class="alert alert-info">
+          <i class="fa fa-info-circle"></i> Nhập thông tin trường Đại học/Cao đẳng hiện tại hoặc cao nhất.
+        </div>
+
+        <div class="row">
+          <div class="col-md-12 mb-3">
+            <label class="form-label">Tên trường <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="university" placeholder="Đại học Công nghệ...">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Chuyên ngành <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="major" placeholder="Công nghệ thông tin">
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Năm tốt nghiệp (Dự kiến)</label>
+            <input type="number" class="form-control" formControlName="graduation_year" placeholder="2025">
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">GPA (Thang 4)</label>
+            <input type="number" class="form-control" formControlName="gpa" step="0.01" placeholder="3.2">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between">
+          <button class="btn btn-secondary" matStepperPrevious>Quay lại</button>
+          <button class="btn btn-primary" (click)="saveStep2(); stepper.next()">
+            Lưu & Tiếp tục <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- STEP 3: KỸ NĂNG -->
+    <mat-step>
+      <ng-template matStepLabel>Kỹ năng</ng-template>
+
+      <div class="p-3">
+        <h5 class="mb-3">Kỹ năng của bạn</h5>
+
+        <!-- Selected Skills -->
+        <div class="mb-4 p-3 border rounded bg-light">
+          <label class="d-block mb-2 font-weight-bold">Đã chọn:</label>
+          <mat-chip-listbox>
+            <mat-chip-option *ngFor="let id of selectedSkillIds" [removable]="true"
+              (removed)="toggleSkill({skill_id: id})" color="accent" selected>
+              {{ id }} <!-- TODO: Display Name instead of ID lookup needed -->
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-option>
+          </mat-chip-listbox>
+          <div *ngIf="selectedSkillIds.size === 0" class="text-muted text-center font-italic">
+            Chưa chọn kỹ năng nào.
+          </div>
+        </div>
+
+        <!-- Suggestions -->
+        <h6 class="text-primary mt-4">Gợi ý cho chuyên ngành {{ selectedMajor || 'của bạn' }}</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-primary btn-sm m-1 rounded-pill" *ngFor="let skill of filteredSkills"
+            [class.active]="isSkillSelected(skill.skill_id)" (click)="toggleSkill(skill)">
+            <i class="fa fa-plus" *ngIf="!isSkillSelected(skill.skill_id)"></i>
+            <i class="fa fa-check" *ngIf="isSkillSelected(skill.skill_id)"></i>
+            {{ skill.skill_name }}
+          </button>
+        </div>
+
+        <!-- All Skills -->
+        <h6 class="mt-4">Tất cả kỹ năng</h6>
+        <div class="d-flex flex-wrap gap-2 skill-list-container">
+          <!-- Limit output or use search input -->
+          <button class="btn btn-outline-secondary btn-sm m-1 rounded-pill"
+            *ngFor="let skill of availableSkills | slice:0:30" [class.active]="isSkillSelected(skill.skill_id)"
+            (click)="toggleSkill(skill)">
+            {{ skill.skill_name }}
+          </button>
+        </div>
+
+        <div class="mt-5 d-flex justify-content-between">
+          <button class="btn btn-secondary" matStepperPrevious>Quay lại</button>
+          <button class="btn btn-primary" (click)="saveStep3(); stepper.next()">
+            Lưu & Tiếp tục <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- STEP 4: KINH NGHIỆM -->
+    <mat-step>
+      <ng-template matStepLabel>Kinh nghiệm</ng-template>
+
+      <div class="p-3" [formGroup]="experienceForm">
+        <div formArrayName="experiences">
+          <div *ngFor="let exp of experienceArray.controls; let i=index" [formGroupName]="i"
+            class="card mb-3 shadow-sm border-left-primary">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <h5 class="card-title text-primary">Kinh nghiệm #{{i + 1}}</h5>
+                <button class="btn btn-sm btn-danger rounded-circle" (click)="removeExperience(i)">
+                  <i class="fa fa-times"></i>
+                </button>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-2">
+                  <label>Vị trí / Chức danh</label>
+                  <input class="form-control" formControlName="title" placeholder="VD: Thực tập sinh Backend">
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label>Công ty / Tổ chức</label>
+                  <input class="form-control" formControlName="company_name" placeholder="VD: FPT Software">
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label>Bắt đầu</label>
+                  <input type="date" class="form-control" formControlName="start_date">
+                </div>
+                <div class="col-md-6 mb-2">
+                  <label>Kết thúc</label>
+                  <input type="date" class="form-control" formControlName="end_date">
+                </div>
+                <div class="col-12">
+                  <label>Mô tả công việc</label>
+                  <textarea class="form-control" formControlName="description" rows="3"
+                    placeholder="Mô tả trách nhiệm và thành tích..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-outline-success btn-block dashed-border w-100 py-2 mb-4" (click)="addExperience()">
+          <i class="fa fa-plus-circle"></i> Thêm kinh nghiệm
+        </button>
+
+        <div class="mt-4 d-flex justify-content-between">
+          <button class="btn btn-secondary" matStepperPrevious>Quay lại</button>
+          <button class="btn btn-success btn-lg" (click)="saveStep4()">
+            <i class="fa fa-check-circle"></i> Hoàn thành Hồ sơ
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+  </mat-stepper>
+</div>

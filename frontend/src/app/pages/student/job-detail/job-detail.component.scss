@@ -1,0 +1,840 @@
+// Variables
+$primary-green: #00b14f;
+$text-dark: #212529;
+$text-gray: #6f7882;
+$bg-light: #f3f5f7;
+
+// --- NAVBAR OVERRIDE FOR JOB DETAIL PAGE ---
+// Force navbar to have white background and dark text because this page has light background
+::ng-deep app-landing-header {
+    .header-area {
+        background-color: #ffffff !important;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        position: absolute; // Or fixed if you want it sticky
+        top: 0;
+        left: 0;
+        right: 0;
+
+        .main-nav {
+            .nav {
+                li {
+                    a {
+                        color: #1e1e1e !important;
+                        font-weight: 500;
+
+                        &:hover,
+                        &.active {
+                            color: $primary-green !important;
+                        }
+                    }
+                }
+            }
+
+            // Adjust mobile menu trigger color if needed
+            .menu-trigger span {
+                background-color: #1e1e1e !important;
+            }
+        }
+    }
+}
+
+.job-detail-page {
+    background-color: #f0f2f5;
+    min-height: 100vh;
+    padding-top: 120px; // Increased padding to account for navbar height
+    padding-bottom: 40px;
+    font-family: 'Inter', sans-serif;
+}
+
+// 1. Thu nhỏ chiều rộng trang và căn giữa
+.content-container {
+    max-width: 1100px !important; // Giới hạn chiều rộng nhỏ hơn standard container
+    margin: 0 auto;
+    padding: 0 15px; // Padding cho mobile
+}
+
+// --- LEFT COLUMN ---
+
+// 1. Job Header Card
+.job-header-card {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+
+    .job-title {
+        font-size: 26px;
+        font-weight: 700;
+        color: $text-dark;
+        margin-bottom: 16px;
+        line-height: 1.4;
+    }
+
+    .job-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 24px;
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            .icon-circle {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background-color: rgba($primary-green, 0.1); // Nhạt hơn chút
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                mat-icon {
+                    color: $primary-green; // Icon màu xanh trên nền nhạt
+                    font-size: 20px;
+                    height: 20px;
+                    width: 20px;
+                }
+            }
+
+            .meta-content {
+                display: flex;
+                flex-direction: column;
+
+                .label {
+                    font-size: 13px;
+                    color: $text-gray;
+                }
+
+                .value {
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: $text-dark;
+                }
+            }
+        }
+    }
+
+    .deadline-text {
+        color: #555;
+        font-size: 14px;
+        margin-bottom: 20px;
+
+        i {
+            color: #888;
+            margin-right: 5px;
+        }
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+
+        .btn-apply {
+            background-color: $primary-green;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 12px 0;
+            width: 70%;
+            border-radius: 6px;
+            border: none;
+            transition: background-color 0.2s;
+
+            &:hover {
+                background-color: darken($primary-green, 5%);
+            }
+
+            &:disabled {
+                background-color: #ccc;
+                cursor: not-allowed;
+            }
+        }
+
+        .btn-save {
+            width: 30%;
+            border: 1px solid $primary-green;
+            color: $primary-green;
+            background: white;
+            font-weight: 600;
+            border-radius: 6px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            mat-icon {
+                font-size: 20px;
+                height: 20px;
+                width: 20px;
+            }
+
+            &:hover {
+                background-color: rgba($primary-green, 0.05);
+            }
+        }
+    }
+}
+
+// 2. Detail Content Layout
+.section-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+
+    // Thanh dọc màu xanh bên trái tiêu đề
+    &::before {
+        content: '';
+        display: block;
+        width: 4px;
+        height: 24px;
+        background-color: $primary-green;
+        margin-right: 12px;
+        border-radius: 2px;
+    }
+
+    h2 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+        color: $text-dark;
+    }
+}
+
+.content-card {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+
+    .tags-row {
+        margin-bottom: 15px;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+
+        strong {
+            min-width: 90px;
+            color: $text-dark;
+            font-weight: 600;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+
+            .tag {
+                background-color: #f2f4f5;
+                color: #444;
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .link-view-more {
+                color: $primary-green;
+                font-size: 13px;
+                text-decoration: none;
+                cursor: pointer;
+                padding: 6px 0;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+        }
+    }
+
+    // Dynamic Image Gallery
+    .image-gallery {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); // 3 columns fixed
+        gap: 10px;
+        margin: 24px 0;
+
+        .gallery-item {
+            aspect-ratio: 4/3;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #e9ecef;
+            cursor: pointer;
+            transition: transform 0.2s;
+
+            &:hover {
+                transform: scale(1.02);
+            }
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+    }
+
+    .job-description-text {
+        color: #333;
+        line-height: 1.8;
+        font-size: 15px;
+        text-align: justify;
+
+        // Custom style for HTML content
+        ul,
+        ol {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin-bottom: 12px;
+        }
+    }
+
+    .job-address-text {
+        color: #333;
+        font-size: 15px;
+    }
+}
+
+
+// --- RIGHT COLUMN (SIDEBAR) ---
+
+.sidebar-card {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+
+    h3 {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 20px 0;
+        color: $text-dark;
+    }
+}
+
+// Company Info Card (Sidebar Top)
+.company-info-sidebar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+
+    .company-logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        border: 1px solid #eee;
+        object-fit: contain;
+        background: white;
+    }
+
+    .company-logo-placeholder {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #999;
+
+        mat-icon {
+            font-size: 32px;
+            height: 32px;
+            width: 32px;
+        }
+    }
+
+    .company-name-box {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+
+        h4 {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0;
+            color: $text-dark;
+
+            // Limit to 2 lines
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    }
+}
+
+.company-meta-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+        display: flex;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: #555;
+
+        mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            color: #777;
+        }
+
+        span {
+            flex: 1;
+            overflow-wrap: break-word;
+        }
+    }
+}
+
+.view-company-link {
+    display: flex;
+    align-items: center;
+    margin-top: 15px;
+    color: $primary-green;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 14px;
+
+    mat-icon {
+        font-size: 16px;
+        height: 16px;
+        width: 16px;
+        margin-left: 5px;
+    }
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+
+// General Info Card (Thông tin chung)
+.general-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .general-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+
+        .icon-circle-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: rgba($primary-green, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+
+            mat-icon {
+                color: $primary-green;
+                font-size: 18px;
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        .info-content {
+            display: flex;
+            flex-direction: column;
+
+            .label {
+                font-size: 13px;
+                color: $text-gray;
+                margin-bottom: 4px;
+            }
+
+            .value {
+                font-size: 15px;
+                font-weight: 600;
+                color: $text-dark;
+            }
+        }
+    }
+}
+
+// Related Category
+.related-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .tag-item {
+        background-color: #f2f4f5;
+        color: #555;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        transition: all 0.2s;
+
+        &:hover {
+            background-color: #e0e4e8;
+            color: $text-dark;
+        }
+    }
+}
+
+// Responsive
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+}
+
+@media (max-width: 992px) {
+    // On tablet/mobile, stacking columns naturally
+
+    .content-container {
+        max-width: 100% !important;
+        padding: 0 15px;
+    }
+
+    .job-header-card .job-meta-row {
+        // flex-direction: column;
+    }
+
+    .content-card .image-gallery {
+        grid-template-columns: repeat(2, 1fr); // 2 columns on tablet
+    }
+}
+
+@media (max-width: 576px) {
+    .content-card .image-gallery {
+        grid-template-columns: 1fr; // 1 column on mobile
+    }
+
+    .job-header-card .action-buttons {
+        flex-direction: column;
+
+        .btn-apply,
+        .btn-save {
+            width: 100%;
+        }
+    }
+}
+
+// --- COMPANY MODAL STYLES ---
+.company-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8) !important; // Dark overlay
+    backdrop-filter: blur(5px); // Blur effect
+    z-index: 99999 !important; // Above everything
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.company-modal-content {
+    background: white;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    // animation: slideUp 0.3s ease; // Removed to fix ghosting
+
+    .close-modal-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        z-index: 10;
+        color: #666;
+        transition: color 0.2s;
+
+        &:hover {
+            color: #ff4d4f;
+        }
+
+        mat-icon {
+            font-size: 24px;
+        }
+    }
+
+    .modal-header-profile {
+        padding: 30px;
+        background: linear-gradient(to bottom right, #f8f9fa, #ffffff);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border-bottom: 1px solid #eee;
+
+        .company-img-wrapper {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid #eee;
+            flex-shrink: 0;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                padding: 5px;
+            }
+
+            .placeholder-logo {
+                color: #ccc;
+
+                mat-icon {
+                    font-size: 40px;
+                    width: 40px;
+                    height: 40px;
+                }
+            }
+        }
+
+        .company-text {
+            flex: 1;
+
+            h2 {
+                margin: 0 0 8px 0;
+                font-size: 24px;
+                color: $text-dark;
+                font-weight: 700;
+            }
+
+            p {
+                margin: 0 0 5px 0;
+                color: #666;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+
+                mat-icon {
+                    font-size: 16px;
+                    width: 16px;
+                    height: 16px;
+                    color: #999;
+                }
+            }
+
+            .website-link {
+                color: $primary-green;
+                font-size: 14px;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-top: 5px;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+
+                mat-icon {
+                    font-size: 16px;
+                    width: 16px;
+                    height: 16px;
+                }
+            }
+        }
+    }
+
+    .modal-body-content {
+        padding: 30px;
+        overflow-y: auto;
+        flex: 1;
+
+        .info-row {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+
+            .info-box {
+                flex: 1;
+                background: #f8f9fa;
+                padding: 15px;
+                border-radius: 8px;
+
+                label {
+                    display: block;
+                    font-size: 12px;
+                    color: #888;
+                    margin-bottom: 5px;
+                    text-transform: uppercase;
+                    font-weight: 600;
+                }
+
+                span {
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: $text-dark;
+                }
+            }
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: $text-dark;
+            border-left: 4px solid $primary-green;
+            padding-left: 10px;
+        }
+
+        .company-jobs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+
+            .job-item-mini {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border: 1px solid #eee;
+                border-radius: 8px;
+                padding: 15px;
+                cursor: pointer;
+                transition: all 0.2s;
+
+                &:hover {
+                    border-color: $primary-green;
+                    background: rgba($primary-green, 0.02);
+                    transform: translateX(5px);
+                }
+
+                .job-mini-info {
+                    h4 {
+                        margin: 0 0 8px 0;
+                        font-size: 16px;
+                        font-weight: 600;
+                        color: $text-dark;
+                    }
+
+                    .job-mini-meta {
+                        display: flex;
+                        gap: 15px;
+                        color: #666;
+                        font-size: 13px;
+
+                        span {
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+
+                            mat-icon {
+                                font-size: 14px;
+                                width: 14px;
+                                height: 14px;
+                            }
+                        }
+                    }
+                }
+
+                .btn-view {
+                    background: transparent;
+                    border: 1px solid $primary-green;
+                    color: $primary-green;
+                    padding: 6px 15px;
+                    border-radius: 20px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    white-space: nowrap;
+                    margin-left: 10px;
+
+                    &:hover {
+                        background: $primary-green;
+                        color: white;
+                    }
+                }
+            }
+
+            .no-jobs {
+                text-align: center;
+                padding: 20px;
+                color: #999;
+                font-style: italic;
+            }
+        }
+
+        .jobs-loader {
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+    }
+}
+
+@media (max-width: 576px) {
+    .company-modal-content {
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+
+        .modal-header-profile {
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+
+            .company-text {
+
+                p,
+                .website-link {
+                    justify-content: center;
+                }
+            }
+        }
+
+        .job-item-mini {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 10px;
+
+            .job-mini-action {
+                width: 100%;
+
+                .btn-view {
+                    width: 100%;
+                }
+            }
+        }
+    }
+}
+
+// Keyframes removed

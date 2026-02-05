@@ -1,0 +1,161 @@
+/* Landing Footer Styles - Match Template Exactly */
+
+footer {
+    background-color: #2b2d42;
+    /* Dark background from template */
+    padding-top: 80px;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: 'Poppins', sans-serif;
+}
+
+footer h4 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 30px;
+    text-transform: capitalize;
+}
+
+footer p,
+footer a {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+    line-height: 28px;
+    text-decoration: none;
+}
+
+footer .logo {
+    margin-bottom: 30px;
+
+    img {
+        max-width: 163px;
+        filter: brightness(0) invert(1);
+        /* Make logo white */
+    }
+}
+
+footer .helpful-links {
+
+    ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+
+        li {
+            display: block;
+            margin-bottom: 15px;
+
+            a {
+                font-size: 15px;
+                transition: all 0.3s;
+
+                &:hover {
+                    color: #fff;
+                    padding-left: 5px;
+                    /* Subtle movement */
+                }
+            }
+        }
+    }
+}
+
+footer .contact-us {
+    p {
+        margin-bottom: 25px;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+
+    .col-lg-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+
+        a {
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.3s;
+
+            &:hover {
+                color: #3498db;
+                /* Blue accent color */
+            }
+        }
+    }
+}
+
+footer .sub-footer {
+    text-align: center;
+    margin-top: 60px;
+    padding: 40px 0px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+    p {
+        margin: 0;
+        font-size: 14px;
+
+        a {
+            color: #fff;
+            font-weight: 600;
+
+            &:hover {
+                color: #3498db;
+            }
+        }
+    }
+}
+
+/* Ensure Layout Columns Work Even Without Global Bootstrap Grid Sometimes */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.col-lg-4 {
+    width: 100%;
+    padding: 0 15px;
+}
+
+@media (min-width: 992px) {
+    .col-lg-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+
+    .col-lg-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* Force Sub-footer centering */
+footer .sub-footer {
+    text-align: center !important;
+    /* Force align center */
+    margin-top: 60px;
+    padding: 40px 0px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    /* Ensure full width */
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        text-align: center;
+        /* Ensure paragraph text is also centered */
+        width: 100%;
+
+        a {
+            color: #fff;
+            font-weight: 600;
+
+            &:hover {
+                color: #3498db;
+            }
+        }
+    }
+}

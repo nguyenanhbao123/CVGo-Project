@@ -1,53 +1,41 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.models.job import Job
+from app.models.job import Job, JobImage
 from app.models.company import Company
 from app.models.user import User
 import uuid
+import os
+from werkzeug.utils import secure_filename
+from sqlalchemy.orm import joinedload
 
 bp = Blueprint('job', __name__)
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def save_file(file, folder):
+    if file and allowed_file(file.filename):
+        filename = secure_filename(file.filename)
+        unique_filename = f"{uuid.uuid4()}_{filename}"
+        
+        # Save to app/static/uploads/{folder}
+        upload_dir = os.path.join(current_app.root_path, 'static', 'uploads', folder)
+        os.makedirs(upload_dir, exist_ok=True)
+        
+        file.save(os.path.join(upload_dir, unique_filename))
+        
+        # Return URL
+        return f"/static/uploads/{folder}/{unique_filename}"
+    return None
 
 @bp.route('', methods=['GET'])
 def get_jobs():
     """
     Lấy danh sách công việc (Public)
-    ---
-    tags:
-      - Jobs
-    parameters:
-      - name: page
-        in: query
-        type: integer
-        default: 1
-        description: Trang hiện tại
-      - name: per_page
-        in: query
-        type: integer
-        default: 20
-        description: Số lượng job trên mỗi trang
-      - name: province
-        in: query
-        type: string
-        description: Lọc theo Tỉnh/Thành phố
-      - name: major
-        in: query
-        type: string
-        description: Lọc theo Chuyên ngành
-      - name: job_type
-        in: query
-        type: string
-        enum: ['full-time', 'part-time', 'internship', 'contract']
-        description: Lọc theo loại hình công việc
-      - name: search
-        in: query
-        type: string
-        description: Tìm kiếm theo tiêu đề hoặc mô tả
-    responses:
-      200:
-        description: Danh sách công việc
-      500:
-        description: Lỗi Server
     """
     try:
         page = request.args.get('page', 1, type=int)
@@ -56,10 +44,15 @@ def get_jobs():
         major = request.args.get('major')
         job_type = request.args.get('job_type')
         search = request.args.get('search')
+        company_id = request.args.get('company_id') # Add company_id param
         
-        query = Job.query.filter_by(is_active=True)
+        
+        # Modified query
+        query = Job.query.options(joinedload(Job.company)).filter_by(is_active=True)
         
         # Apply filters
+        if company_id:
+            query = query.filter_by(company_id=company_id)
         if province:
             query = query.filter_by(province=province)
         if major:
@@ -85,9 +78,23 @@ def get_jobs():
         jobs = []
         for job in pagination.items:
             job_dict = job.to_dict()
+            
+            # Debug logging
+            # print(f"DEBUG JOB: {job.title}, Company Ref: {job.company}", flush=True)
+            
+            if not job.company and job.company_id:
+                # Fallback: Query company manually if relationship failed
+                job.company = Company.query.get(job.company_id)
+            
             if job.company:
                 job_dict['company_name'] = job.company.company_name
                 job_dict['company_logo'] = job.company.logo_url
+                job_dict['is_verified'] = job.company.is_verified
+            else:
+                # Still no company?
+                job_dict['company_name'] = "Unknown Company"
+                job_dict['company_logo'] = None
+            
             jobs.append(job_dict)
         
         return jsonify({
@@ -116,20 +123,6 @@ def get_jobs():
 def get_job_detail(job_id):
     """
     Xem chi tiết một công việc
-    ---
-    tags:
-      - Jobs
-    parameters:
-      - name: job_id
-        in: path
-        type: string
-        required: true
-        description: ID của công việc (VD JOB123...)
-    responses:
-      200:
-        description: Thông tin chi tiết công việc
-      404:
-        description: Không tìm thấy công việc
     """
     try:
         job = Job.query.get(job_id)
@@ -148,6 +141,8 @@ def get_job_detail(job_id):
         if job.company:
             job_dict['company'] = job.company.to_dict()
         
+        # Get related jobs (cùng ngành hoặc cùng cty) - Optional feature could go here
+        
         return jsonify({
             'success': True,
             'data': job_dict
@@ -164,69 +159,18 @@ def get_job_detail(job_id):
 @jwt_required()
 def create_job():
     """
-    Đăng tin tuyển dụng mới (Company Only)
-    ---
-    tags:
-      - Jobs
-    security:
-      - Bearer: []
-    parameters:
-      - name: Authorization
-        in: header
-        type: string
-        required: true
-        description: Bearer <access_token>
-      - in: body
-        name: body
-        required: true
-        schema:
-          type: object
-          required:
-            - title
-            - description
-            - province
-          properties:
-            title:
-              type: string
-              example: "Lập trình viên Backend Python"
-            description:
-              type: string
-              example: "Mô tả chi tiết công việc..."
-            requirements:
-              type: string
-              example: "Yêu cầu kinh nghiệm 1 năm..."
-            benefits:
-              type: string
-              example: "Lương tháng 13, bảo hiểm..."
-            salary_min:
-              type: number
-              example: 10000000
-            salary_max:
-              type: number
-              example: 20000000
-            province:
-              type: string
-              example: "Hồ Chí Minh"
-            job_type:
-              type: string
-              enum: ['full-time', 'part-time', 'internship']
-              example: "full-time"
-            deadline:
-              type: string
-              format: date
-              example: "2024-12-31"
-            major_required:
-              type: string
-              example: "Công nghệ thông tin"
-    responses:
-      201:
-        description: Tạo thành công
-      403:
-        description: Không phải tài khoản Company
+    Đăng tin tuyển dụng mới (Company Only) - Supports Multipart Form Data for Images
     """
     try:
         user_id = get_jwt_identity()
-        data = request.get_json()
+        
+        # Determine if request is JSON or Multipart
+        if request.content_type and 'multipart/form-data' in request.content_type:
+            data = request.form
+            images = request.files.getlist('images')
+        else:
+            data = request.get_json()
+            images = []
         
         # Check if user is a company
         user = User.query.get(user_id)
@@ -262,18 +206,28 @@ def create_job():
             benefits=data.get('benefits'),
             salary_min=data.get('salary_min'),
             salary_max=data.get('salary_max'),
-            salary_negotiable=data.get('salary_negotiable', False),
+            salary_negotiable=data.get('salary_negotiable') == 'true' or data.get('salary_negotiable') == True,
             province=data['province'],
             district=data.get('district'),
             work_address=data.get('work_address'),
             job_type=data.get('job_type', 'full-time'),
             experience_required=data.get('experience_required', 'no-experience'),
+            education_level=data.get('education_level', 'none'),
             number_of_positions=data.get('number_of_positions', 1),
             major_required=data.get('major_required'),
             deadline=data.get('deadline')
         )
         
         db.session.add(job)
+        
+        # Handle Images
+        for image in images:
+            if image:
+                image_url = save_file(image, 'job_images')
+                if image_url:
+                    job_image = JobImage(job_id=job_id, image_url=image_url)
+                    db.session.add(job_image)
+
         db.session.commit()
         
         return jsonify({
@@ -290,49 +244,23 @@ def create_job():
         }), 500
 
 
-@bp.route('/<job_id>', methods=['PUT'])
+@bp.route('/<job_id>', methods=['PUT', 'POST']) # Allow POST for multipart update if PUT is tricky with some clients
 @jwt_required()
 def update_job(job_id):
     """
     Cập nhật thông tin công việc (Company Owner Only)
-    ---
-    tags:
-      - Jobs
-    security:
-      - Bearer: []
-    parameters:
-      - name: Authorization
-        in: header
-        type: string
-        required: true
-        description: Bearer <access_token>
-      - name: job_id
-        in: path
-        type: string
-        required: true
-      - in: body
-        name: body
-        schema:
-          type: object
-          properties:
-            title:
-              type: string
-            description:
-              type: string
-            salary_min:
-              type: number
-            is_active:
-              type: boolean
-    responses:
-      200:
-        description: Cập nhật thành công
-      403:
-        description: Không có quyền sửa (Không phải chủ sở hữu)
     """
     try:
         user_id = get_jwt_identity()
-        data = request.get_json()
         
+        # Determine data source
+        if request.content_type and 'multipart/form-data' in request.content_type:
+            data = request.form
+            new_images = request.files.getlist('images')
+        else:
+            data = request.get_json()
+            new_images = []
+
         company = Company.query.filter_by(user_id=user_id).first()
         if not company:
             return jsonify({
@@ -359,13 +287,40 @@ def update_job(job_id):
             'title', 'description', 'requirements', 'benefits',
             'salary_min', 'salary_max', 'salary_negotiable',
             'province', 'district', 'work_address', 'job_type',
-            'experience_required', 'number_of_positions',
-            'major_required', 'deadline', 'is_active'
+            'experience_required', 'education_level',
+            'number_of_positions', 'major_required', 'deadline', 'is_active'
         ]
         
         for field in updatable_fields:
             if field in data:
-                setattr(job, field, data[field])
+                # Handle boolean/numeric conversions from Form Data
+                val = data[field]
+                if field == 'salary_negotiable':
+                     val = val == 'true' or val == True
+                setattr(job, field, val)
+
+        # Handle Images Update
+        # 1. Get list of image IDs to keep (from frontend)
+        # Frontend sends 'keep_images' as a list of image_ids
+        keep_image_ids = data.getlist('keep_images') if hasattr(data, 'getlist') else data.get('keep_images', [])
+        
+        if keep_image_ids is not None: # Only process if field is sent
+             # Ensure types match (convert to int/str as needed)
+             keep_ids_set = set(str(kid) for kid in keep_image_ids)
+             
+             # Delete images not in keep list
+             for img in job.images:
+                 if str(img.image_id) not in keep_ids_set:
+                     db.session.delete(img)
+                     # Optional: Delete file from disk
+        
+        # 2. Add new images
+        for image in new_images:
+            if image:
+                image_url = save_file(image, 'job_images')
+                if image_url:
+                    job_image = JobImage(job_id=job_id, image_url=image_url)
+                    db.session.add(job_image)
         
         db.session.commit()
         
@@ -388,24 +343,6 @@ def update_job(job_id):
 def delete_job(job_id):
     """
     Xóa (ẩn) tin tuyển dụng
-    ---
-    tags:
-      - Jobs
-    security:
-      - Bearer: []
-    parameters:
-      - name: Authorization
-        in: header
-        type: string
-        required: true
-        description: Bearer <access_token>
-      - name: job_id
-        in: path
-        type: string
-        required: true
-    responses:
-      200:
-        description: Đã xóa thành công (Soft delete)
     """
     try:
         user_id = get_jwt_identity()
@@ -453,20 +390,6 @@ def delete_job(job_id):
 def get_company_jobs():
     """
     Lấy danh sách công việc của công ty đang đăng nhập
-    ---
-    tags:
-      - Jobs
-    security:
-      - Bearer: []
-    parameters:
-      - name: Authorization
-        in: header
-        type: string
-        required: true
-        description: Bearer <access_token>
-    responses:
-      200:
-        description: Danh sách job của công ty
     """
     try:
         user_id = get_jwt_identity()
@@ -495,3 +418,33 @@ def get_company_jobs():
             'success': False,
             'message': f'Lỗi server: {str(e)}'
         }), 500
+
+@bp.route('/<job_id>/applications', methods=['GET'])
+@jwt_required()
+def get_job_applications(job_id):
+    """
+    Lấy danh sách ứng viên apply cho job (Company Owner Only)
+    """
+    try:
+        user_id = get_jwt_identity()
+        company = Company.query.filter_by(user_id=user_id).first()
+        if not company:
+            return jsonify({'success': False, 'message': 'Không tìm thấy công ty'}), 404
+        
+        job = Job.query.get(job_id)
+        if not job or job.company_id != company.company_id:
+            return jsonify({'success': False, 'message': 'Không có quyền truy cập'}), 403
+        
+        applications = [app.to_dict(include_student=True) for app in job.applications]
+        
+        return jsonify({
+            'success': True,
+            'data': {
+                'job_title': job.title,
+                'applications': applications,
+                'total_applied': len(applications),
+                'positions_needed': job.number_of_positions
+            }
+        }), 200
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Lỗi server: {str(e)}'}), 500

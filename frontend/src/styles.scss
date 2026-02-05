@@ -1,0 +1,41 @@
+/* You can add global styles to this file, and also import other style files */
+
+// Angular Material
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+// Landing Page Styles
+// Note: Uncomment these when needed for landing pages
+// @import 'assets/landing/vendor/bootstrap/css/bootstrap.min.css';
+// @import 'assets/landing/css/fontawesome.css';
+// @import 'assets/landing/css/templatemo-plot-listing.css';
+// @import 'assets/landing/css/animated.css';
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+// Print styles for CV
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    header,
+    footer,
+    nav,
+    .btn {
+        display: none !important;
+    }
+
+    .cv-container {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 20px !important;
+    }
+}

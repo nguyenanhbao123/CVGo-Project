@@ -1,0 +1,111 @@
+/* --- Layout Utility --- */
+.flex-center { display: flex; align-items: center; }
+.mr-2 { margin-right: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.text-gray-500 { color: #6b7280; }
+.w-full { width: 100%; }
+.tiny-icon { font-size: 16px; width: 16px; height: 16px; margin-right: 4px; vertical-align: middle; }
+
+/* --- Filter Section --- */
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr; /* Chia 3 cột: Job, Số lượng, Slider */
+  gap: 16px;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr; /* Mobile: 1 cột */
+  }
+}
+
+.score-filter-container {
+  padding: 0 8px;
+  .filter-label {
+    display: flex;
+    align-items: center;
+    margin-bottom: -10px; /* Thu gọn khoảng cách với slider */
+    font-size: 14px;
+  }
+  mat-slider {
+    width: 100%;
+  }
+}
+
+/* --- States (Loading/Empty) --- */
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  background: #f9fafb;
+  border-radius: 8px;
+  
+  &.error { color: #ef4444; }
+  .large-icon { font-size: 48px; width: 48px; height: 48px; margin-bottom: 16px; }
+}
+
+/* --- Candidates Grid --- */
+.candidates-grid {
+  display: grid;
+  /* Tự động chia cột, tối thiểu 300px mỗi card */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* --- Candidate Card Style --- */
+.candidate-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .card-header-custom {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  /* Score Badge Styling */
+  .score-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    
+    .score-val { font-weight: bold; font-size: 14px; line-height: 1; }
+    .score-txt { font-size: 8px; text-transform: uppercase; margin-top: 2px; opacity: 0.9; }
+
+    &.bg-green { background: #10b981; }  /* Xanh lá */
+    &.bg-yellow { background: #f59e0b; } /* Vàng cam */
+    &.bg-red { background: #ef4444; }    /* Đỏ */
+  }
+
+  /* Score Details Progress Bars */
+  .score-details-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    
+    .score-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      
+      .label { width: 60px; color: #555; }
+      mat-progress-bar { flex: 1; border-radius: 4px; height: 6px; }
+      .value { width: 35px; text-align: right; font-weight: 500; }
+    }
+  }
+}

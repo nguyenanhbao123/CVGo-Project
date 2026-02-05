@@ -1,0 +1,117 @@
+<div class="profile-container">
+    <mat-card class="profile-card">
+        <mat-card-header>
+            <mat-card-title>
+                <mat-icon>business</mat-icon>
+                Thông Tin Công Ty
+            </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <form #profileForm="ngForm" (ngSubmit)="saveProfile()">
+                <!-- Logo Section -->
+                <div class="logo-section">
+                    <div class="logo-preview">
+                        <img *ngIf="logoPreview" [src]="logoPreview" alt="Company Logo">
+                        <div *ngIf="!logoPreview" class="no-logo">
+                            <mat-icon>business</mat-icon>
+                            <p>Chưa có logo</p>
+                        </div>
+                    </div>
+                    <div class="logo-upload">
+                        <input type="file" #logoInput (change)="onLogoSelect($event)" accept="image/*" hidden>
+                        <button type="button" mat-raised-button color="primary" (click)="logoInput.click()">
+                            <mat-icon>upload</mat-icon>
+                            Tải Logo Lên
+                        </button>
+                        <p class="hint">Khuyến nghị: 300x300px, PNG hoặc JPG</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Company Name -->
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Tên Công Ty</mat-label>
+                        <mat-icon matPrefix>business</mat-icon>
+                        <input matInput [(ngModel)]="companyData.company_name" name="company_name" required>
+                    </mat-form-field>
+
+                    <!-- Industry -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Ngành Nghề</mat-label>
+                        <mat-icon matPrefix>category</mat-icon>
+                        <input matInput [(ngModel)]="companyData.industry" name="industry">
+                    </mat-form-field>
+
+                    <!-- Company Size -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Quy Mô</mat-label>
+                        <mat-icon matPrefix>people</mat-icon>
+                        <mat-select [(ngModel)]="companyData.company_size" name="company_size">
+                            <mat-option *ngFor="let size of companySizes" [value]="size">
+                                {{ size }} nhân viên
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <!-- Tax Code -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Mã Số Thuế</mat-label>
+                        <mat-icon matPrefix>badge</mat-icon>
+                        <input matInput [(ngModel)]="companyData.tax_code" name="tax_code">
+                    </mat-form-field>
+
+                    <!-- Website -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Website</mat-label>
+                        <mat-icon matPrefix>language</mat-icon>
+                        <input matInput [(ngModel)]="companyData.website" name="website" type="url">
+                    </mat-form-field>
+
+                    <!-- Phone -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Số Điện Thoại</mat-label>
+                        <mat-icon matPrefix>phone</mat-icon>
+                        <input matInput [(ngModel)]="companyData.phone" name="phone">
+                    </mat-form-field>
+
+                    <!-- Province -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Tỉnh/Thành Phố</mat-label>
+                        <mat-icon matPrefix>location_city</mat-icon>
+                        <input matInput [(ngModel)]="companyData.province" name="province">
+                    </mat-form-field>
+
+                    <!-- District -->
+                    <mat-form-field appearance="outline">
+                        <mat-label>Quận/Huyện</mat-label>
+                        <mat-icon matPrefix>place</mat-icon>
+                        <input matInput [(ngModel)]="companyData.district" name="district">
+                    </mat-form-field>
+
+                    <!-- Address Detail -->
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Địa Chỉ Chi Tiết</mat-label>
+                        <mat-icon matPrefix>home</mat-icon>
+                        <input matInput [(ngModel)]="companyData.address_detail" name="address_detail">
+                    </mat-form-field>
+
+                    <!-- Description -->
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Mô Tả Công Ty</mat-label>
+                        <textarea matInput [(ngModel)]="companyData.description" name="description" rows="5"
+                            placeholder="Giới thiệu về công ty của bạn..."></textarea>
+                    </mat-form-field>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="actions">
+                    <button type="submit" mat-raised-button color="primary" [disabled]="loading || !profileForm.valid">
+                        <mat-icon>save</mat-icon>
+                        {{ loading ? 'Đang lưu...' : 'Lưu Thay Đổi' }}
+                    </button>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</div>

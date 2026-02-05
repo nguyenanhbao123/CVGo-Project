@@ -1,0 +1,53 @@
+<div class="user-management-container">
+    <div class="page-header">
+        <h2>Quản lý người dùng</h2>
+        <p class="subtitle">Danh sách tất cả tài khoản trong hệ thống</p>
+    </div>
+
+    <div class="table-container">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Ngày tạo</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let user of users; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>
+                        <div class="user-name">
+                            <span class="avatar">{{ user.full_name?.charAt(0) || user.email?.charAt(0) }}</span>
+                            <span>{{ user.full_name || 'Chưa cập nhật' }}</span>
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="role-badge" [ngClass]="getRoleBadgeClass(user.role)">
+                            {{ getRoleName(user.role) }}
+                        </span>
+                    </td>
+                    <td>{{ user.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td class="text-center">
+                        <button *ngIf="user.role !== 'admin'" mat-icon-button color="warn" (click)="deleteUser(user)"
+                            matTooltip="Xóa tài khoản">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                        <span *ngIf="user.role === 'admin'" class="text-muted" style="font-size: 12px;">(Admin)</span>
+                    </td>
+                </tr>
+                <tr *ngIf="users.length === 0 && !isLoading">
+                    <td colspan="6" class="text-center py-4">Không có dữ liệu</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div *ngIf="isLoading" class="loading-spinner">
+            <div class="spinner"></div> Đang tải...
+        </div>
+    </div>
+</div>

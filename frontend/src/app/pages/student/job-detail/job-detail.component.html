@@ -1,0 +1,322 @@
+<app-landing-header></app-landing-header>
+
+
+<div class="job-detail-page">
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading && job" class="container content-container">
+    <div class="row gx-4"> <!-- gx-4 tạo khoảng cách ngang hợp lý giữa các cột -->
+
+      <!-- LEFT COLUMN (MAIN CONTENT) -->
+      <div class="col-lg-8">
+
+        <!-- 1. JOB HEADER CARD -->
+        <div class="job-header-card">
+          <h1 class="job-title">{{ job.title }}</h1>
+
+          <div class="job-meta-row">
+            <!-- Salary -->
+            <div class="meta-item">
+              <div class="icon-circle">
+                <mat-icon>attach_money</mat-icon>
+              </div>
+              <div class="meta-content">
+                <span class="label">Thu nhập</span>
+                <span class="value">
+                  {{ job.salary_min | number }} - {{ job.salary_max | number }} triệu
+                </span>
+              </div>
+            </div>
+
+            <!-- Location -->
+            <div class="meta-item">
+              <div class="icon-circle">
+                <mat-icon>location_on</mat-icon>
+              </div>
+              <div class="meta-content">
+                <span class="label">Địa điểm</span>
+                <span class="value">{{ job.province || 'Hà Nội' }}</span>
+              </div>
+            </div>
+
+            <!-- Experience -->
+            <div class="meta-item">
+              <div class="icon-circle">
+                <mat-icon>hourglass_empty</mat-icon>
+              </div>
+              <div class="meta-content">
+                <span class="label">Kinh nghiệm</span>
+                <span class="value">{{ job.experience_required === 'no-experience' ? 'Không yêu cầu' :
+                  job.experience_required }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="deadline-text">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">schedule</mat-icon>
+            Hạn nộp hồ sơ: <strong>{{ job.deadline ? (job.deadline | date:'dd/MM/yyyy') : 'Chưa cập nhật' }}</strong>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn-apply" (click)="applyJob()" [disabled]="job.is_applied || isApplying">
+              <mat-icon style="vertical-align: middle; margin-right: 5px;">send</mat-icon>
+              {{ job.is_applied ? 'Đã Ứng Tuyển' : 'Ứng tuyển ngay' }}
+            </button>
+            <button class="btn-save">
+              <mat-icon>favorite_border</mat-icon>
+              Lưu tin
+            </button>
+          </div>
+
+          <div *ngIf="job.is_applied" class="applied-notice mt-3"
+            style="color: green; font-weight: 500; display: flex; align-items: center; gap: 5px;">
+            <mat-icon>check_circle</mat-icon>
+            <span>Bạn đã ứng tuyển vị trí này</span>
+          </div>
+        </div>
+
+        <!-- 2. JOB DETAILS DESCRIPTION -->
+        <div class="content-card">
+          <div class="section-header">
+            <h2>Chi tiết tin tuyển dụng</h2>
+          </div>
+
+          <!-- Requirements info (Tags) -->
+          <div class="tags-row">
+            <strong>Yêu cầu:</strong>
+            <div class="tag-list">
+              <span class="tag">{{ job.experience_required === 'no-experience' ? 'Không yêu cầu kinh nghiệm' :
+                job.experience_required }}</span>
+              <span class="tag">{{ job.education_level || 'Không yêu cầu bằng cấp' }}</span>
+            </div>
+          </div>
+
+          <div class="tags-row" *ngIf="job.major_required">
+            <strong>Chuyên ngành:</strong>
+            <div class="tag-list">
+              <span class="tag">{{ job.major_required }}</span>
+            </div>
+          </div>
+
+          <!-- Image Gallery - DYNAMIC -->
+          <div class="image-gallery" *ngIf="job.images && job.images.length > 0">
+            <div class="gallery-item" *ngFor="let img of job.images">
+              <img [src]="getImageUrl(img.image_url)" alt="Job Image" (click)="openImage(img.image_url)"
+                style="cursor: pointer;">
+            </div>
+          </div>
+
+          <!-- Description Text -->
+          <div class="section-header" style="margin-top: 30px;">
+            <h2>Mô tả công việc</h2>
+          </div>
+          <div class="job-description-text" [innerHTML]="job.description | safeHtml"></div>
+
+          <div class="section-header" style="margin-top: 30px;" *ngIf="job.requirements">
+            <h2>Yêu cầu ứng viên</h2>
+          </div>
+          <div class="job-description-text" *ngIf="job.requirements" [innerHTML]="job.requirements | safeHtml"></div>
+
+          <div class="section-header" style="margin-top: 30px;" *ngIf="job.benefits">
+            <h2>Quyền lợi</h2>
+          </div>
+          <div class="job-description-text" *ngIf="job.benefits" [innerHTML]="job.benefits | safeHtml"></div>
+
+          <!-- Work Address -->
+          <div class="section-header" style="margin-top: 30px;" *ngIf="job.work_address">
+            <h2>Địa điểm làm việc</h2>
+          </div>
+          <div class="job-address-text" *ngIf="job.work_address">
+            <mat-icon style="vertical-align: middle; color: #666; font-size: 18px; margin-right: 5px;">place</mat-icon>
+            {{ job.work_address }}
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN (SIDEBAR) -->
+      <div class="col-lg-4">
+
+        <!-- COMPANY INFO CARD -->
+        <div class="sidebar-card">
+          <div class="company-info-sidebar">
+            <img *ngIf="companyData?.logo_url" [src]="getImageUrl(companyData.logo_url)" class="company-logo"
+              alt="Logo">
+            <div *ngIf="!companyData?.logo_url" class="company-logo-placeholder">
+              <mat-icon>business</mat-icon>
+            </div>
+
+            <div class="company-name-box">
+              <h4>
+                {{ companyData?.company_name || job.company_name || 'Tên Công Ty' }}
+                <mat-icon *ngIf="companyData?.is_verified"
+                  style="color: #1da1f2; font-size: 18px; width: 18px; height: 18px; margin-left: 5px; vertical-align: middle;"
+                  title="Đã xác minh">check_circle</mat-icon>
+              </h4>
+            </div>
+          </div>
+
+          <ul class="company-meta-list">
+            <li>
+              <mat-icon>people</mat-icon>
+              <span>Quy mô: {{ companyData?.company_size || 'Đang cập nhật' }}</span>
+            </li>
+            <li>
+              <mat-icon>category</mat-icon>
+              <span>Lĩnh vực: {{ companyData?.industry || 'Đang cập nhật' }}</span>
+            </li>
+            <li>
+              <mat-icon>place</mat-icon>
+              <span>Địa điểm: {{ companyData?.province || 'Đang cập nhật' }}</span>
+            </li>
+            <li>
+              <mat-icon>public</mat-icon>
+              <a [href]="companyData?.website" target="_blank" *ngIf="companyData?.website"
+                style="color: #00b14f; text-decoration: none;">Website công ty</a>
+              <span *ngIf="!companyData?.website">Website: Đang cập nhật</span>
+            </li>
+          </ul>
+
+          <a class="view-company-link" style="cursor: pointer" (click)="openCompanyModal($event)">
+            Xem trang công ty <mat-icon>open_in_new</mat-icon>
+          </a>
+        </div>
+
+        <!-- GENERAL INFO CARD -->
+        <div class="sidebar-card">
+          <h3>Thông tin chung</h3>
+
+          <div class="general-info-list">
+            <!-- Rank -->
+            <div class="general-item">
+              <div class="icon-circle-small">
+                <mat-icon>military_tech</mat-icon>
+              </div>
+              <div class="info-content">
+                <span class="label">Cấp bậc</span>
+                <span class="value">Nhân viên</span>
+              </div>
+            </div>
+
+            <!-- Education -->
+            <div class="general-item">
+              <div class="icon-circle-small">
+                <mat-icon>school</mat-icon>
+              </div>
+              <div class="info-content">
+                <span class="label">Học vấn</span>
+                <span class="value">{{ job.education_level || 'Không yêu cầu' }}</span>
+              </div>
+            </div>
+
+            <!-- Amount -->
+            <div class="general-item">
+              <div class="icon-circle-small">
+                <mat-icon>group</mat-icon>
+              </div>
+              <div class="info-content">
+                <span class="label">Số lượng tuyển</span>
+                <span class="value">{{ job.number_of_positions || 1 }} người</span>
+              </div>
+            </div>
+
+            <!-- Work Type -->
+            <div class="general-item">
+              <div class="icon-circle-small">
+                <mat-icon>work</mat-icon>
+              </div>
+              <div class="info-content">
+                <span class="label">Hình thức làm việc</span>
+                <span class="value">
+                  {{ job.job_type === 'full-time' ? 'Toàn thời gian' :
+                  job.job_type === 'part-time' ? 'Bán thời gian' :
+                  job.job_type === 'internship' ? 'Thực tập' : 'Hợp đồng' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Company Details Modal -->
+<div class="company-modal-overlay" *ngIf="showCompanyModal" (click)="closeCompanyModal()">
+  <div class="company-modal-content" (click)="$event.stopPropagation()">
+    <button class="close-modal-btn" (click)="closeCompanyModal()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="modal-header-profile">
+      <div class="company-img-wrapper">
+        <img *ngIf="companyData?.logo_url" [src]="getImageUrl(companyData.logo_url)" alt="Logo">
+        <div *ngIf="!companyData?.logo_url" class="placeholder-logo"><mat-icon>business</mat-icon></div>
+      </div>
+      <div class="company-text">
+        <h2>
+          {{ companyData?.company_name || 'Tên Công Ty' }}
+          <mat-icon *ngIf="companyData?.is_verified"
+            style="color: #1da1f2; font-size: 20px; width: 20px; height: 20px; vertical-align: middle;"
+            title="Đã xác minh">check_circle</mat-icon>
+        </h2>
+        <p><mat-icon>category</mat-icon> {{ companyData?.industry || 'Chưa cập nhật ngành nghề' }}</p>
+        <p><mat-icon>place</mat-icon> {{ companyData?.province || 'Chưa cập nhật địa điểm' }}</p>
+        <a *ngIf="companyData?.website" [href]="companyData.website" target="_blank" class="website-link">
+          <mat-icon>public</mat-icon> {{ companyData.website }}
+        </a>
+      </div>
+    </div>
+
+    <div class="modal-body-content">
+      <!-- Scale -->
+      <div class="info-row">
+        <div class="info-box">
+          <label>Quy mô</label>
+          <span>{{ companyData?.company_size || '---' }}</span>
+        </div>
+        <div class="info-box">
+          <label>Liên hệ</label>
+          <span>{{ companyData?.phone || '---' }}</span>
+        </div>
+      </div>
+
+      <h3 class="section-title mt-4">Tuyển dụng đang mở</h3>
+
+      <div class="jobs-loader" *ngIf="isLoadingCompanyJobs">
+        <mat-spinner diameter="30"></mat-spinner>
+      </div>
+
+      <div class="company-jobs-list" *ngIf="!isLoadingCompanyJobs">
+        <div class="job-item-mini" *ngFor="let cJob of companyJobs" [routerLink]="['/jobs', cJob.job_id]"
+          (click)="closeCompanyModal()">
+          <div class="job-mini-info">
+            <h4>{{ cJob.title }}</h4>
+            <div class="job-mini-meta">
+              <span><mat-icon>attach_money</mat-icon> {{ cJob.salary_max ? ((cJob.salary_min | number) + ' - ' +
+                (cJob.salary_max | number) + ' triệu') : 'Thỏa thuận' }}</span>
+              <span><mat-icon>place</mat-icon> {{ cJob.province }}</span>
+              <span><mat-icon>schedule</mat-icon> {{ cJob.created_at | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+          <div class="job-mini-action">
+            <button class="btn-view">Chi tiết</button>
+          </div>
+        </div>
+
+        <div class="no-jobs" *ngIf="companyJobs.length === 0">
+          <p>Công ty chưa có bài đăng tuyển nào khác.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-landing-footer></app-landing-footer>
