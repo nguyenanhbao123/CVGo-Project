@@ -38,7 +38,38 @@ Dự án được xây dựng theo mô hình Client-Server hiện đại:
 *   **AI & Data Science:**
     *   **Scikit-learn:** Xử lý và gợi ý việc làm (Job Matching).
     *   **NLTK:** Xử lý ngôn ngữ tự nhiên.
-    *   **AI Integration:** Tích hợp Ollama/Gemini cho tính năng Chatbot và Phỏng vấn AI.
+    *   **AI Integration:** Tích hợp Ollama cho tính năng Chatbot và Phỏng vấn AI.
+Thuật Toán Gợi Ý Việc Làm (AI Matching System)
+
+Hệ thống sử dụng thuật toán tính điểm đa chiều để đánh giá độ phù hợp giữa Sinh viên và Công việc, với công thức tổng quát:
+
+> **Overall Score = (Skill × 40%) + (Text Similarity × 25%) + (Education × 20%) + (Experience × 15%) + Location Bonus**
+
+Điểm tối đa là **100**. Chi tiết từng thành phần:
+
+### 1. Skill Match Score (40%) - Quan trọng nhất
+Đánh giá mức độ trùng khớp giữa kỹ năng của sinh viên và kỹ năng công việc yêu cầu.
+*   **Công thức:** `(Số lượng kỹ năng trùng / Tổng kỹ năng yêu cầu) * 100`
+*   Ví dụ: Job yêu cầu 5 skill, sinh viên có 3 skill trùng -> 60 điểm.
+
+### 2. Text Similarity (25%) - Phân tích AI
+Sử dụng **TF-IDF** và **Cosine Similarity** để so sánh mức độ tương đồng về mặt nội dung văn bản.
+*   **Đầu vào Sinh viên:** Bio, Chuyên ngành, Danh sách kỹ năng.
+*   **Đầu vào Công việc:** Tiêu đề, Mô tả công việc (JD), Yêu cầu chi tiết.
+*   AI sẽ tự động phát hiện các từ khóa ẩn và ngữ cảnh để tính điểm.
+
+### 3. Education Score (20%) - Học vấn
+Dựa trên **GPA** và **Chuyên ngành**:
+*   **GPA:** >= 3.5 (+60đ), >= 3.0 (+40đ), >= 2.5 (+20đ).
+*   **Chuyên ngành:** Đúng chuyên ngành (+40đ), Liên quan (+20đ).
+
+### 4. Experience Score (15%) - Kinh nghiệm
+So sánh số năm kinh nghiệm thực tế của sinh viên với yêu cầu của công việc.
+*   Quy đổi thời gian thực tập/làm việc thành Level (0-5).
+*   Nếu đáp ứng đủ hoặc vượt yêu cầu -> 100 điểm thành phần này.
+
+### 5. Location Bonus (+10 điểm)
+Cộng thẳng **10 điểm** vào tổng nếu Sinh viên và Doanh nghiệp ở cùng Tỉnh/Thành phố.
 
 ##  Hướng Dẫn Cài Đặt
 
