@@ -48,7 +48,7 @@ Hệ thống sử dụng **Ilamma** (Generative AI) để đóng vai nhà tuyể
 ### 2.1 Luồng xử lý (Workflow)
 1.  **Khởi tạo (Initialization):**
     *   Hệ thống nạp thông tin: `Hồ sơ ứng viên` + `Mô tả công việc` + `Cấu hình phỏng vấn`.
-    *   Gửi prompt "System Instruction" cho Gemini để thiết lập persona (Nhà tuyển dụng chuyên nghiệp, lịch sự, khách quan).
+    *   Gửi prompt "System Instruction" cho Ilamma để thiết lập persona (Nhà tuyển dụng chuyên nghiệp, lịch sự, khách quan).
 
 2.  **Hội thoại (Turn-by-turn Conversation):**
     *   **AI:** Đặt câu hỏi dựa trên CV của ứng viên (ví dụ: xoáy sâu vào dự án đã làm, kỹ năng chuyên môn).
@@ -69,5 +69,5 @@ Hệ thống sử dụng **Ilamma** (Generative AI) để đóng vai nhà tuyể
 
 ### 2.2 Công nghệ tích hợp
 *   **Model** Ilamma 3.2:1B.
-*   **Backend:** Python Flask (`google-generativeai` library).
+*   **Backend:** Python Flask (tích hợp Ollama API để chạy model Llama 3.2).
 *   **Frontend:** Giao diện Chat realtime (Angular + RxJS).
